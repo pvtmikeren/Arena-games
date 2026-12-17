@@ -1,5 +1,7 @@
 # Game Arena v31.0 — Liquid Glass (Full Repo Backup)
 
+> **Download the ZIP:** [gamearena.zip](gamearena.zip)
+
 ## Folder Structure
 - `index.html` — Main Website (v31.0 Liquid Glass Hub, exact saved file)
 - `sw.js` — Website Service Worker (`arena-web-v31`, exact saved file)
