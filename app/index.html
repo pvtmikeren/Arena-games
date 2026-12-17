@@ -923,7 +923,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));overscroll-beha
       <details><summary>Does Game Arena work offline?</summary><p>Yes. All 17 solo games, bots, XP, quests, and Element Lab work 100% offline.</p></details>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
         <a class="get btn-sm" href="mailto:pvt.mikeren@gmail.com?subject=Game%20Arena%20App%20Support"><svg class="ic ic-sm"><use href="#i-mail"/></svg> Mail Support</a>
-        <a class="nav-link-btn btn-outline btn-sm" href="https://pvtmikeren.github.io/?mode=web#view-home" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="#i-globe"/></svg> Official Website</a>
+        <a class="nav-link-btn btn-outline btn-sm" href="https://pvtmikeren.github.io/Arena-games/?mode=web#view-home" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="#i-globe"/></svg> Official Website</a>
       </div>
       <p style="margin:14px 0 0;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);text-align:center">Game Arena App v31.0 · Liquid Glass Standalone · Zero Ads</p>
     </div>
@@ -1321,13 +1321,13 @@ async function shareScoreCard(gameTitle,scoreLine){
  rr(68,262,664,90,22);ctx.fillStyle='rgba(241,245,249,0.85)';ctx.fill();ctx.strokeStyle='rgba(15,23,42,0.08)';ctx.lineWidth=1.5;ctx.stroke();
  ctx.fillStyle='#0b1120';ctx.font='800 28px sans-serif';ctx.fillText(gameTitle,94,302);
  ctx.fillStyle='#0071e3';ctx.font='bold 22px monospace';ctx.fillText(scoreLine,94,335);
- ctx.fillStyle='#64748b';ctx.font='bold 16px monospace';ctx.fillText('PLAY FREE & CHALLENGE FRIENDS AT PVTMIKEREN.GITHUB.IO',68,392);
+ ctx.fillStyle='#64748b';ctx.font='bold 13px monospace';ctx.fillText('PLAY FREE & CHALLENGE FRIENDS AT PVTMIKEREN.GITHUB.IO/ARENA-GAMES',68,392);
  cv.toBlob(async blob=>{
   if(!blob)return;
   let f=null;try{f=new File([blob],'GameArena-Card.png',{type:'image/png'})}catch(e){}
   try{
    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
-    await navigator.share({files:[f],title:'Game Arena Challenge',text:gameTitle+' — '+scoreLine+'! Play at https://pvtmikeren.github.io'});
+    await navigator.share({files:[f],title:'Game Arena Challenge',text:gameTitle+' — '+scoreLine+'! Play at https://pvtmikeren.github.io/Arena-games/'});
     return;
    }
   }catch(e){}
@@ -1671,7 +1671,7 @@ function launchFriendMultiplayer(gameId){
 
 async function copyMyFriendLink(){
  if(!ACCOUNT||!ACCOUNT.username){openAuthModal();return}
- const base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/app/';
+ const base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/Arena-games/app/';
  const url=base+'?add='+encodeURIComponent(ACCOUNT.username)+'&n='+encodeURIComponent(ACCOUNT.name||ACCOUNT.username);
  try{
   if(navigator.share)await navigator.share({title:'Add me on Game Arena',text:'Add @'+ACCOUNT.username+' on Game Arena to play 1v1 online!',url});
@@ -1919,7 +1919,7 @@ function duel(title,G){
   extra.textContent='Connecting...';peer=new Peer();
   peer.on('error',()=>extra.textContent='Could not connect. Ask for a new link.');
   peer.on('open',id=>{if(join)return wire(peer.connect(join,{reliable:true}));
-   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/app/')+'?g='+G.id+'&join='+id;
+   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/Arena-games/app/')+'?g='+G.id+'&join='+id;
    if(window._pendingFriendInvite){sendFriendMatchInvite(window._pendingFriendInvite,G.id,title,id,url);window._pendingFriendInvite=null}
    extra.replaceChildren(el('p','Send this link & keep this screen open'),btnIco('i-share','Share Invite',async()=>{try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);extra.append(' Copied!')}}catch(e){extra.append(el('p',url))}}));
    peer.on('connection',c=>{if(!conn)wire(c)})})}
@@ -2488,7 +2488,7 @@ function mathDuel(){
   peer.on('error',()=>extra.textContent='Could not connect.');
   peer.on('open',id=>{
    if(join)return wire(peer.connect(join,{reliable:true}));
-   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/app/')+'?g=mathrace&join='+id;
+   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/Arena-games/app/')+'?g=mathrace&join='+id;
    if(window._pendingFriendInvite){sendFriendMatchInvite(window._pendingFriendInvite,'mathrace','1v1 Math Race',id,url);window._pendingFriendInvite=null}
    extra.replaceChildren(el('p','Send invite link to race live:'),btnIco('i-share','Share Invite',async()=>{try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);extra.append(' Copied!')}}catch(e){extra.append(el('p',url))}}));
    peer.on('connection',c=>{if(!conn)wire(c)});
@@ -2733,7 +2733,7 @@ setTimeout(()=>syncAppSliders(false),90);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>syncAppSliders(false));
 
 const APP_VER=31;
-const VER_URL=location.protocol.startsWith('http')?'version.json':'https://pvtmikeren.github.io/app/version.json';
+const VER_URL=location.protocol.startsWith('http')?'version.json':'https://pvtmikeren.github.io/Arena-games/app/version.json';
 function checkAppUpdate(manual=false){
  fetch(VER_URL,{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!(j.v>APP_VER)){if(manual)toastMsg('Latest version v31.0 installed');return}

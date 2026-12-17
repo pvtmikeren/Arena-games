@@ -924,7 +924,7 @@ footer a{color:var(--accent);text-decoration:none;font-weight:600}
 <canvas id="confetti-cv" aria-hidden="true"></canvas>
 <noscript>
   <div style="background:#0f172a;color:#fff;padding:12px 16px;text-align:center;font-size:13px;font-weight:600">
-    Aap file ko offline HTML Viewer mein dekh rahe hain. Games khelne ke liye Chrome mein <u>https://pvtmikeren.github.io</u> kholein.
+    Aap file ko offline HTML Viewer mein dekh rahe hain. Games khelne ke liye Chrome mein <u>https://pvtmikeren.github.io/Arena-games/</u> kholein.
   </div>
 </noscript>
 <div class="glass-orbs" aria-hidden="true">
@@ -1312,7 +1312,7 @@ footer a{color:var(--accent);text-decoration:none;font-weight:600}
   <a class="dm-item" href="mailto:pvt.mikeren@gmail.com?subject=Game%20Arena%20Support%20%2F%20Feedback" onclick="closeDots()"><svg class="ic ic-sm"><use href="#i-mail"/></svg> Support &amp; Mail</a>
   <div class="dm-sep"></div>
   <a class="dm-item" href="app/" onclick="closeDots()"><svg class="ic ic-sm"><use href="#i-smartphone"/></svg> Open Standalone App</a>
-  <a class="dm-item" id="visit-web-btn" href="https://pvtmikeren.github.io/?mode=web#view-home" onclick="closeDots()"><svg class="ic ic-sm"><use href="#i-globe"/></svg> Visit Official Website</a>
+  <a class="dm-item" id="visit-web-btn" href="https://pvtmikeren.github.io/Arena-games/?mode=web#view-home" onclick="closeDots()"><svg class="ic ic-sm"><use href="#i-globe"/></svg> Visit Official Website</a>
 </div>
 
 <!-- Settings Modal -->
@@ -1511,7 +1511,7 @@ if($('web-dots'))$('web-dots').onclick=toggleDots;
 if($('app-dots'))$('app-dots').onclick=toggleDots;
 if(_forceWeb&&$('visit-web-btn')){
  $('visit-web-btn').replaceChildren(svgEl('i-smartphone','ic ic-sm'),document.createTextNode('Back to App Mode'));
- $('visit-web-btn').href='https://pvtmikeren.github.io/';
+ $('visit-web-btn').href='https://pvtmikeren.github.io/Arena-games/';
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#dots-menu')&&!e.target.closest('.dots-btn'))closeDots()});
 async function clearAppCache(){
@@ -1822,13 +1822,13 @@ async function shareScoreCard(gameTitle,scoreLine){
  rr(68,262,664,90,22);ctx.fillStyle='rgba(241,245,249,0.85)';ctx.fill();ctx.strokeStyle='rgba(15,23,42,0.08)';ctx.lineWidth=1.5;ctx.stroke();
  ctx.fillStyle='#0b1120';ctx.font='800 28px sans-serif';ctx.fillText(gameTitle,94,302);
  ctx.fillStyle='#0071e3';ctx.font='bold 22px monospace';ctx.fillText(scoreLine,94,335);
- ctx.fillStyle='#64748b';ctx.font='bold 16px monospace';ctx.fillText('PLAY FREE & CHALLENGE FRIENDS AT PVTMIKEREN.GITHUB.IO',68,392);
+ ctx.fillStyle='#64748b';ctx.font='bold 13px monospace';ctx.fillText('PLAY FREE & CHALLENGE FRIENDS AT PVTMIKEREN.GITHUB.IO/ARENA-GAMES',68,392);
  cv.toBlob(async blob=>{
   if(!blob)return;
   let f=null;try{f=new File([blob],'GameArena-Card.png',{type:'image/png'})}catch(e){}
   try{
    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
-    await navigator.share({files:[f],title:'Game Arena Challenge',text:gameTitle+' — '+scoreLine+'! Play at https://pvtmikeren.github.io'});
+    await navigator.share({files:[f],title:'Game Arena Challenge',text:gameTitle+' — '+scoreLine+'! Play at https://pvtmikeren.github.io/Arena-games/'});
     return;
    }
   }catch(e){}
@@ -2172,7 +2172,7 @@ function launchFriendMultiplayer(gameId){
 
 async function copyMyFriendLink(){
  if(!ACCOUNT||!ACCOUNT.username){openAuthModal();return}
- const base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/app/';
+ const base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/Arena-games/app/';
  const url=base+'?add='+encodeURIComponent(ACCOUNT.username)+'&n='+encodeURIComponent(ACCOUNT.name||ACCOUNT.username);
  try{
   if(navigator.share)await navigator.share({title:'Add me on Game Arena',text:'Add @'+ACCOUNT.username+' on Game Arena to play 1v1 online!',url});
@@ -2382,7 +2382,7 @@ const STORE_APPS=[
   ],
   shots:[
    {cap:'Main Arcade Hub',svg:makeShotSVG('#e879f9','#6366f1','Game Arena Hub','4 Categories · 17+ Instant Games','🎮','<rect x="28" y="74" width="126" height="34" rx="10" fill="#ea580c"/><rect x="166" y="74" width="126" height="34" rx="10" fill="#0284c7"/><rect x="28" y="116" width="126" height="34" rx="10" fill="#059669"/><rect x="166" y="116" width="126" height="34" rx="10" fill="#7c3aed"/>')},
-   {cap:'1v1 Live Multiplayer',svg:makeShotSVG('#8b5cf6','#ec4899','Friend Invite Link','Play Chess & Tic Tac Toe Live','🔗','<rect x="44" y="78" width="232" height="30" rx="15" fill="rgba(232,121,249,0.22)" stroke="#e879f9"/><text x="160" y="97" fill="#fff" font-family="sans-serif" font-size="11" text-anchor="middle">pvtmikeren.github.io/?g=chess&amp;join=live</text><rect x="95" y="118" width="130" height="28" rx="14" fill="#10b981"/><text x="160" y="136" fill="#04120c" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">📤 Share Invite</text>')},
+   {cap:'1v1 Live Multiplayer',svg:makeShotSVG('#8b5cf6','#ec4899','Friend Invite Link','Play Chess & Tic Tac Toe Live','🔗','<rect x="44" y="78" width="232" height="30" rx="15" fill="rgba(232,121,249,0.22)" stroke="#e879f9"/><text x="160" y="97" fill="#fff" font-family="sans-serif" font-size="11" text-anchor="middle">pvtmikeren.github.io/Arena-games/?g=chess&amp;join=live</text><rect x="95" y="118" width="130" height="28" rx="14" fill="#10b981"/><text x="160" y="136" fill="#04120c" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">📤 Share Invite</text>')},
    {cap:'Offline Mode Ready',svg:makeShotSVG('#10b981','#0284c7','Zero Ads · Offline','Play Anywhere Without Internet','⚡','<circle cx="110" cy="110" r="24" fill="rgba(16,185,129,0.25)" stroke="#10b981"/><text x="110" y="115" fill="#fff" font-size="16" text-anchor="middle">✓</text><circle cx="210" cy="110" r="24" fill="rgba(56,189,248,0.25)" stroke="#38bdf8"/><text x="210" y="115" fill="#fff" font-size="16" text-anchor="middle">0 Ads</text>')}
   ]
  },
@@ -2708,7 +2708,7 @@ function duel(title,G){
   extra.textContent='Connecting...';peer=new Peer();
   peer.on('error',()=>extra.textContent='Could not connect. Ask for a new link.');
   peer.on('open',id=>{if(join)return wire(peer.connect(join,{reliable:true}));
-   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/app/')+'?g='+G.id+'&join='+id;
+   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/Arena-games/app/')+'?g='+G.id+'&join='+id;
    if(window._pendingFriendInvite){sendFriendMatchInvite(window._pendingFriendInvite,G.id,title,id,url);window._pendingFriendInvite=null}
    extra.replaceChildren(el('p','Send this link & keep this screen open'),btnIco('i-share','Share Invite',async()=>{try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);extra.append(' Copied!')}}catch(e){extra.append(el('p',url))}}));
    peer.on('connection',c=>{if(!conn)wire(c)})})}
@@ -3277,7 +3277,7 @@ function mathDuel(){
   peer.on('error',()=>extra.textContent='Could not connect.');
   peer.on('open',id=>{
    if(join)return wire(peer.connect(join,{reliable:true}));
-   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/app/')+'?g=mathrace&join='+id;
+   const url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://pvtmikeren.github.io/Arena-games/app/')+'?g=mathrace&join='+id;
    if(window._pendingFriendInvite){sendFriendMatchInvite(window._pendingFriendInvite,'mathrace','1v1 Math Race',id,url);window._pendingFriendInvite=null}
    extra.replaceChildren(el('p','Send invite link to race live:'),btnIco('i-share','Share Invite',async()=>{try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);extra.append(' Copied!')}}catch(e){extra.append(el('p',url))}}));
    peer.on('connection',c=>{if(!conn)wire(c)});

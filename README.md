@@ -15,13 +15,13 @@
 
 > **Note:** `GameArena.apk` is NOT included because it was not stored here. Re-upload your APK to the root folder as `GameArena.apk` if you want the Store's APK download button to work.
 
-## Deploy to GitHub Pages (pvtmikeren.github.io)
-1. Create a new **Public** repository named `pvtmikeren.github.io` on GitHub.
-2. Extract this ZIP and upload all files & the `app/` folder directly to the repo root (do NOT upload an extra wrapper folder).
-3. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, Folder: `/ (root)` → Save**.
-4. Wait 1–2 minutes and open:
-   - Website: `https://pvtmikeren.github.io/`
-   - Standalone App: `https://pvtmikeren.github.io/app/`
+## Deploy to GitHub Pages (Arena-games project site)
+
+The intended project-site URLs for this repository are:
+- Website: `https://pvtmikeren.github.io/Arena-games/`
+- Standalone App: `https://pvtmikeren.github.io/Arena-games/app/`
+
+To publish, open this repository's **Settings → Pages**, select **Deploy from a branch**, choose branch `main` and folder `/(root)`, then save. The repository remains private; GitHub Pages availability for a private source repository depends on the account's plan and Pages settings. If Pages is not enabled, these URLs will return 404.
 
 ## Optional: Enable Firebase Cloud Auth & Global 1v1 Friends
 - Open the site → **Settings → Cloud Sync (Firebase)** and paste your Firebase Web App config JSON (`apiKey`, `authDomain`, `projectId`, etc.).
