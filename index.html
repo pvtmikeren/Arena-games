@@ -2,22 +2,17 @@
 <html lang="hi-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Game Arena v31 — Liquid Glass Hub &amp; Live Multiplayer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Game Arena</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f5f7fb">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="description" content="Official Game Arena Liquid Glass Hub: 17+ instant games, Gmail login with unique @username, live 1v1 multiplayer friends, and verified Android APKs.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230071e3'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='url(%23g)'/%3E%3Cpath d='M64 26L98 46v36L64 102 30 82V46L64 26z' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
 if(!Element.prototype.replaceChildren){Element.prototype.replaceChildren=function(...n){this.innerHTML='';n.forEach(x=>this.append(typeof x==='string'?document.createTextNode(x):x))}}
-const _forceWeb=location.search.includes('mode=web')||location.hash.startsWith('#view-');
-if(_forceWeb)document.documentElement.classList.add('force-web');
-else if(window.matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://')){
-  document.documentElement.classList.add('is-app');
-  if(location.protocol.startsWith('http')){
-    fetch('app/index.html',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)location.replace('app/'+location.search)}).catch(()=>{});
-  }
-}
 try{const th=localStorage.getItem('ga-theme');if(th==='pearl'||th==='obsidian')document.documentElement.dataset.theme=th}catch(e){}
 </script>
 <style id="css">
@@ -562,287 +557,116 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 
-/* ==================== WEBSITE LIQUID GLASS SHELL ==================== */
-.view{display:none;animation:liquidFade .26s cubic-bezier(.22,1,.36,1) both}
-.view.active{display:block}
-#view-store:target,#view-detail:target,#view-arena:target,#view-social:target{display:block!important}
-body:has(#view-store:target) #view-home,
-body:has(#view-detail:target) #view-home,
-body:has(#view-arena:target) #view-home,
-body:has(#view-social:target) #view-home{display:none!important}
+/* ==================== STANDALONE NATIVE LIQUID GLASS APP SHELL ==================== */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));overscroll-behavior-y:contain}
 
-@media(display-mode:standalone){html:not(.force-web) .web-only,html:not(.force-web) #apk,html:not(.force-web) .nav-apk{display:none!important}}
-html.is-app .web-only,html.is-app #apk,html.is-app .nav-apk{display:none!important}
-.app-only{display:none}
-@media(display-mode:standalone){html:not(.force-web) .app-only{display:block}}
-html.is-app .app-only{display:block}
-html.force-web .web-only{display:block!important}
-html.force-web header.topbar.web-only{display:block!important}
-html.force-web .app-only{display:none!important}
+/* Luminous White Liquid Splash Screen */
+#app-splash{
+  position:fixed;inset:0;z-index:2000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:var(--bg);background-image:var(--env-bg);
+  transition:opacity .38s ease,visibility .38s ease;
+}
+#app-splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.sp-logo{
+  width:78px;height:78px;border-radius:24px;
+  background:var(--glass-pill);color:var(--accent);border:1.5px solid var(--rim);
+  display:grid;place-items:center;box-shadow:var(--shadow-lg);
+  animation:spFloat 1.1s ease-in-out infinite alternate;
+}
+.sp-logo .ic{width:36px;height:36px}
+@keyframes spFloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.sp-title{font-size:1.55rem;font-weight:800;color:var(--ink-strong);letter-spacing:-0.03em}
+.sp-sub{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.sp-bar{width:130px;height:5px;border-radius:999px;background:var(--glass-inset);overflow:hidden;border:1px solid var(--rim-soft)}
+.sp-bar i{display:block;height:100%;width:44%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-4));animation:spSlide .9s ease-in-out infinite}
+@keyframes spSlide{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
 
-/* Transparent Liquid Glass Floating Top Bar + Sliding Pill Track */
-.topbar{position:sticky;top:12px;z-index:60;max-width:1100px;margin:12px auto 0;padding:0 14px}
-.topbar-in{
-  padding:7px 9px 7px 14px;border-radius:999px;
+/* Transparent Liquid Glass Top Header */
+.app-nav-top{position:sticky;top:0;z-index:70;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
+.app-nav-in{
+  max-width:960px;margin:0 auto;padding:7px 9px 7px 12px;border-radius:999px;
   background:var(--glass);backdrop-filter:blur(30px) saturate(200%);-webkit-backdrop-filter:blur(30px) saturate(200%);
   border:1px solid var(--rim);box-shadow:var(--shadow-lg);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
-.brand{
-  display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-0.02em;
-  color:var(--ink-strong);text-decoration:none;cursor:pointer;user-select:none;
-}
+.a-brand{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none}
 .brand-gem{
   width:34px;height:34px;border-radius:12px;
   background:linear-gradient(135deg,var(--accent),var(--accent-4));color:#fff;
-  display:grid;place-items:center;box-shadow:0 8px 18px -6px rgba(var(--accent-rgb),0.45),inset 0 1px 0 rgba(255,255,255,0.5);
+  display:grid;place-items:center;box-shadow:0 8px 16px -6px rgba(var(--accent-rgb),0.45);
 }
-.nav-tabs{
-  position:relative;display:flex;gap:2px;align-items:center;
-  padding:4px;border-radius:999px;
-  background:var(--glass-inset);border:1px solid var(--rim-soft);box-shadow:var(--shadow-inset);
+.a-brand-txt b{display:block;font-size:1.02rem;font-weight:800;line-height:1.08;color:var(--ink-strong);letter-spacing:-0.02em}
+.a-brand-txt small{display:block;font-family:'JetBrains Mono',monospace;font-size:.59rem;color:var(--muted);letter-spacing:.04em}
+.a-pills{display:flex;align-items:center;gap:6px}
+.mini-pill{
+  border-radius:999px;padding:6px 11px;font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;
+  background:var(--glass-pill);color:var(--ink-strong);border:1px solid var(--rim);box-shadow:var(--shadow-sm);
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
 }
-.nav-tab{
-  position:relative;z-index:1;padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:600;
-  background:transparent;border:0;color:var(--muted);text-decoration:none;
-  display:inline-flex;align-items:center;gap:6px;transition:color .22s ease;white-space:nowrap;
-}
-.nav-tab:hover{color:var(--ink-strong)}
-.nav-tab.current{color:var(--ink-strong);font-weight:700}
-@media(max-width:700px){.nav-tabs{display:none}}
-.nav-right{display:flex;align-items:center;gap:7px}
 
-/* Mobile Transparent Liquid Glass Bottom Dock with Sliding Pill */
-.mob-bar{display:none}
-@media(max-width:700px){
-  .mob-bar{
-    position:fixed;bottom:12px;left:14px;right:14px;z-index:58;
-    display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-    background:var(--glass-strong);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);
-    border:1px solid var(--rim);border-radius:999px;box-shadow:var(--shadow-lg);padding:5px;
-  }
-  body{padding-bottom:92px}
-}
-.mob-btn{
-  position:relative;z-index:1;border:0;background:transparent;border-radius:999px;padding:7px 4px;
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  font-size:.67rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color .22s ease;
-}
-.mob-btn.current{color:var(--accent);font-weight:700}
+.app-wrap{max-width:960px;margin:0 auto;padding:10px 14px 20px}
+.app-screen{display:none}
+.app-screen.active{display:block}
 
-/* App-Only Header (Fallback for old TWA) */
-.app-head{padding:12px 14px 0}
-.app-topbar{
-  max-width:1100px;margin:auto;padding:9px 12px 9px 14px;border-radius:999px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  background:var(--glass);backdrop-filter:blur(30px) saturate(195%);-webkit-backdrop-filter:blur(30px) saturate(195%);
-  border:1px solid var(--rim);box-shadow:var(--shadow-lg);
+/* Search + Sliding Category Filter Chips */
+.app-search-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.app-search-row .search-box{min-width:0;width:100%;padding:9px 15px}
+.chip-row{
+  position:relative;display:flex;gap:4px;overflow-x:auto;padding:4px;margin-bottom:12px;
+  border-radius:999px;background:var(--glass-inset);border:1px solid var(--rim-soft);
+  box-shadow:var(--shadow-inset);scrollbar-width:none;-webkit-overflow-scrolling:touch;
 }
-.app-brand-wrap{display:flex;align-items:center;gap:10px}
-.app-brand-wrap h1{margin:0;font-weight:800;font-size:1.15rem;color:var(--ink-strong);cursor:pointer;user-select:none}
-.app-brand-wrap span{display:block;font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--accent);font-weight:600;letter-spacing:.08em}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{
+  position:relative;z-index:1;flex-shrink:0;padding:7px 13px;border-radius:999px;font-size:.77rem;font-weight:600;
+  background:transparent;color:var(--muted);border:0;box-shadow:none;backdrop-filter:none;
+}
+.chip:hover{background:transparent;transform:none;box-shadow:none;color:var(--ink-strong)}
+.chip.on{color:var(--ink-strong);font-weight:700}
 
-.wrap{max-width:1100px;margin:auto;padding:18px 14px 30px}
+.recent-box{margin-bottom:10px}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:6px 0 8px;display:block}
+.recent-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.recent-row::-webkit-scrollbar{display:none}
+.recent-pill{flex-shrink:0;padding:7px 13px;border-radius:999px;font-size:.79rem;font-weight:600}
 
-/* Home Hero Bento Grid */
-.home-hero{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;align-items:stretch;margin-bottom:16px}
-.hero-glass-panel{
-  grid-column:span 8;background:var(--glass);backdrop-filter:blur(32px) saturate(195%);-webkit-backdrop-filter:blur(32px) saturate(195%);
-  border:1px solid var(--rim);border-radius:var(--radius-win);padding:34px 30px;
-  box-shadow:var(--shadow-lg);display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden;
+/* Game Play Bar */
+.play-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--glass);backdrop-filter:blur(28px) saturate(195%);-webkit-backdrop-filter:blur(28px) saturate(195%);
+  border:1px solid var(--rim);border-radius:999px;padding:6px 9px;margin-bottom:14px;box-shadow:var(--shadow-lg);
 }
-.hero-badge{
-  display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
-  padding:5px 13px;border-radius:999px;background:var(--glass-pill);border:1px solid var(--rim);
-  font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:.69rem;font-weight:700;letter-spacing:.05em;
-  box-shadow:var(--shadow-sm);
-}
-.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent-3);box-shadow:0 0 0 3px rgba(16,185,129,0.22)}
-.home-hero h1{
-  margin:0;font-weight:800;color:var(--ink-strong);
-  font-size:clamp(2.1rem,4.6vw,3.35rem);line-height:1.06;letter-spacing:-0.035em;
-  user-select:none;cursor:pointer;
-}
-.home-hero h1 span{background:linear-gradient(105deg,var(--accent),var(--accent-4));-webkit-background-clip:text;background-clip:text;color:transparent}
-.home-lead{color:var(--muted);font-size:.96rem;line-height:1.65;margin:2px 0 8px;max-width:540px}
-.home-cta-group{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.home-cta-group .big-btn{padding:11px 20px;font-size:.88rem}
+.play-bar b{font-size:.98rem;font-weight:700;color:var(--ink-strong);display:inline-flex;align-items:center;gap:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* Minimal Liquid Prism Stage */
-.stage-box{
-  grid-column:span 4;background:var(--glass);backdrop-filter:blur(32px) saturate(195%);-webkit-backdrop-filter:blur(32px) saturate(195%);
-  border:1px solid var(--rim);border-radius:var(--radius-win);padding:24px 18px;
-  box-shadow:var(--shadow-lg);display:grid;place-items:center;min-height:295px;
-  perspective:950px;cursor:grab;overflow:hidden;position:relative;
+.tab-card{
+  background:var(--glass);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);
+  border:1px solid var(--rim);border-radius:var(--radius-win);padding:20px;margin-bottom:16px;box-shadow:var(--shadow-lg);
 }
-.stage-box::after{
-  content:'INTERACTIVE PRISM · DRAG';position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
-  padding:4px 11px;border-radius:999px;background:var(--glass-pill);border:1px solid var(--rim);
-  font-family:'JetBrains Mono',monospace;font-size:.61rem;font-weight:600;letter-spacing:.09em;color:var(--muted);white-space:nowrap;
-}
-@media(max-width:860px){.hero-glass-panel,.stage-box{grid-column:span 12}.hero-glass-panel{padding:26px 20px}}
-.gyro{position:relative;width:176px;height:176px;transform-style:preserve-3d;transition:transform .14s ease-out;margin-bottom:14px}
-.ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(var(--accent-rgb),0.26)}
-.ring.r1{transform:rotateX(70deg);animation:spinA 10s linear infinite}
-.ring.r2{inset:16px;border-style:dashed;border-color:rgba(99,102,241,0.45);transform:rotateY(70deg);animation:spinB 13s linear infinite}
-.ring.r3{inset:30px;border-color:rgba(56,189,248,0.45);transform:rotateX(55deg) rotateY(35deg);animation:spinA 8s linear infinite reverse}
-@keyframes spinA{from{transform:rotateX(70deg) rotateZ(0)}to{transform:rotateX(70deg) rotateZ(360deg)}}
-@keyframes spinB{from{transform:rotateY(70deg) rotateZ(360deg)}to{transform:rotateY(70deg) rotateZ(0)}}
-.core-cube{position:absolute;inset:0;margin:auto;width:76px;height:76px;transform-style:preserve-3d;animation:cubeRot 13s linear infinite}
-@keyframes cubeRot{0%{transform:rotateX(-18deg) rotateY(0)}100%{transform:rotateX(-18deg) rotateY(360deg)}}
-.c-face{
-  position:absolute;width:76px;height:76px;border-radius:20px;
-  background:linear-gradient(135deg,rgba(255,255,255,0.82),rgba(224,242,254,0.52));
-  border:1.5px solid rgba(255,255,255,0.95);color:var(--accent);
-  box-shadow:inset 0 2px 6px rgba(255,255,255,0.9),0 8px 20px rgba(15,23,42,0.08);
-  display:grid;place-items:center;
-}
-.c-face .ic{width:28px;height:28px}
-.cf1{transform:translateZ(38px)}.cf2{transform:rotateY(180deg) translateZ(38px)}
-.cf3{transform:rotateY(90deg) translateZ(38px)}.cf4{transform:rotateY(-90deg) translateZ(38px)}
-.cf5{transform:rotateX(90deg) translateZ(38px)}.cf6{transform:rotateX(-90deg) translateZ(38px)}
+.tab-card h2{margin:0 0 12px;font-size:1.25rem;font-weight:800;color:var(--ink-strong);display:flex;align-items:center;gap:8px;letter-spacing:-0.02em}
+.best-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:9px}
+.best-tile{background:var(--glass-inset);border:1px solid var(--rim-soft);border-radius:16px;padding:11px;text-align:center;box-shadow:var(--shadow-inset)}
+.best-tile b{display:block;font-size:1.25rem;font-weight:800;color:var(--accent)}
+.best-tile span{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted)}
+.faq-acc details{background:var(--glass-inset);border:1px solid var(--rim-soft);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.faq-acc summary{font-weight:700;font-size:.86rem;color:var(--ink-strong);cursor:pointer}
+.faq-acc p{margin:8px 0 0;color:var(--muted);font-size:.82rem;line-height:1.55}
 
-/* Metrics Strip */
-.bento-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
-@media(max-width:780px){.bento-strip{grid-template-columns:repeat(2,1fr)}}
-.bento-stat{
-  background:var(--glass);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);
-  border:1px solid var(--rim);border-radius:22px;padding:15px 16px;box-shadow:var(--shadow-lg);
-  display:flex;align-items:center;gap:12px;
+/* Transparent Liquid Glass 4-Tab Bottom Navigation Dock + Sliding Pill */
+.app-dock{
+  position:fixed;bottom:10px;left:12px;right:12px;z-index:90;max-width:540px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  background:var(--glass-strong);backdrop-filter:blur(34px) saturate(205%);-webkit-backdrop-filter:blur(34px) saturate(205%);
+  border:1px solid var(--rim);border-radius:999px;box-shadow:var(--shadow-lg);
+  padding:5px;margin-bottom:env(safe-area-inset-bottom,0px);
 }
-.bs-dot{
-  width:42px;height:42px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;
-  background:var(--glass-pill);color:var(--accent);border:1px solid var(--rim);box-shadow:var(--shadow-pill);
+.dock-btn{
+  position:relative;z-index:1;border:0;background:transparent;border-radius:999px;padding:8px 4px;
+  box-shadow:none;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.67rem;font-weight:600;color:var(--muted);transition:color .22s ease;
 }
-.bs-num{font-size:1.3rem;font-weight:800;line-height:1;color:var(--ink-strong);letter-spacing:-0.02em}
-.bs-lbl{font-size:.74rem;color:var(--muted);font-weight:600;margin-top:3px}
-
-/* Gateway Cards */
-.gateway-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
-.gate-card{
-  grid-column:span 4;background:var(--glass);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);
-  border:1px solid var(--rim);border-radius:var(--radius-card);padding:22px;cursor:pointer;
-  box-shadow:var(--shadow-lg);text-decoration:none;color:var(--ink);
-  display:flex;flex-direction:column;justify-content:space-between;gap:14px;overflow:hidden;
-  transition:transform .22s cubic-bezier(.32,1.25,.42,1),background .2s ease,border-color .2s ease;
-}
-.gate-card:nth-child(1){grid-column:span 5}.gate-card:nth-child(2){grid-column:span 4}.gate-card:nth-child(3){grid-column:span 3}
-@media(max-width:860px){.gate-card:nth-child(1),.gate-card:nth-child(2){grid-column:span 6}.gate-card:nth-child(3){grid-column:span 12}}
-@media(max-width:560px){.gate-card:nth-child(n){grid-column:span 12}}
-.gate-card:hover{transform:translateY(-4px);background:var(--glass-strong);border-color:rgba(var(--accent-rgb),0.25)}
-.gate-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.gate-ico{
-  width:48px;height:48px;border-radius:16px;background:var(--glass-pill);color:var(--accent);
-  border:1px solid var(--rim);box-shadow:var(--shadow-pill);display:grid;place-items:center;
-}
-.gate-arrow{
-  display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;
-  background:var(--glass-pill);border:1px solid var(--rim);box-shadow:var(--shadow-sm);
-  color:var(--ink-strong);font-size:.73rem;font-weight:700;
-}
-.gate-card h3{margin:0 0 6px;font-size:1.12rem;font-weight:800;color:var(--ink-strong);letter-spacing:-0.02em}
-.gate-card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.58}
-
-/* Page Header & App Store */
-.page-header{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
-  padding:18px 22px;margin-bottom:16px;background:var(--glass);
-  backdrop-filter:blur(30px) saturate(195%);-webkit-backdrop-filter:blur(30px) saturate(195%);
-  border:1px solid var(--rim);border-radius:var(--radius-win);box-shadow:var(--shadow-lg);
-}
-.page-header h2{margin:4px 0 0;font-size:1.58rem;font-weight:800;color:var(--ink-strong);letter-spacing:-0.025em;display:flex;align-items:center;gap:10px}
-.kicker{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:.69rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-
-.app-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.app-card{
-  grid-column:span 3;background:var(--glass);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);
-  border:1px solid var(--rim);border-radius:var(--radius-card);padding:20px;box-shadow:var(--shadow-lg);
-  display:flex;flex-direction:column;justify-content:space-between;gap:14px;cursor:pointer;overflow:hidden;
-  transition:transform .22s cubic-bezier(.32,1.25,.42,1),background .2s ease,border-color .2s ease;
-}
-.app-card:nth-child(1){grid-column:span 4}.app-card:nth-child(2){grid-column:span 2}
-.app-card:nth-child(3){grid-column:span 3}.app-card:nth-child(4){grid-column:span 3}
-.app-card:nth-child(5){grid-column:span 2}.app-card:nth-child(6){grid-column:span 4}
-.app-card:only-child,.app-card:last-child:nth-child(3){grid-column:span 6}
-@media(max-width:860px){.app-grid{grid-template-columns:repeat(2,1fr)}.app-card,.app-card:nth-child(n){grid-column:span 1}.app-card:nth-child(1),.app-card:only-child,.app-card:last-child:nth-child(odd){grid-column:span 2}}
-@media(max-width:560px){.app-grid{grid-template-columns:1fr}.app-card,.app-card:nth-child(n){grid-column:span 1}}
-.app-card:hover{transform:translateY(-4px);background:var(--glass-strong);border-color:rgba(var(--accent-rgb),0.26)}
-.ac-head{display:flex;gap:14px;align-items:center}
-.ac-icon{
-  width:56px;height:56px;border-radius:17px;flex-shrink:0;display:grid;place-items:center;
-  background:var(--glass-pill);border:1px solid var(--rim);box-shadow:var(--shadow-pill);color:var(--accent);
-}
-.ac-info h3{margin:0 0 3px;font-size:1.02rem;font-weight:800;color:var(--ink-strong);letter-spacing:-0.015em}
-.ac-cat{font-size:.73rem;color:var(--accent);font-weight:700}
-.ac-rating{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:3px;font-weight:600}
-.ac-desc{margin:0;color:var(--muted);font-size:.86rem;line-height:1.52}
-.ac-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--rim-soft)}
-.ac-size{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);font-weight:600}
-
-/* App Detail */
-.detail-card{
-  background:var(--glass);backdrop-filter:blur(32px) saturate(195%);-webkit-backdrop-filter:blur(32px) saturate(195%);
-  border:1px solid var(--rim);border-radius:var(--radius-win);padding:24px;box-shadow:var(--shadow-lg);
-}
-.dv-top{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--rim-soft);margin-top:14px}
-.dv-left{display:flex;gap:16px;align-items:center}
-.dv-icon{
-  width:72px;height:72px;border-radius:22px;flex-shrink:0;display:grid;place-items:center;
-  background:var(--glass-pill);border:1px solid var(--rim);box-shadow:var(--shadow-pill);color:var(--accent);
-}
-.dv-title h2{margin:0 0 4px;font-size:1.55rem;font-weight:800;color:var(--ink-strong);letter-spacing:-0.02em}
-.dv-dev{color:var(--accent);font-size:.84rem;font-weight:700}
-.dv-badges{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);font-weight:600}
-.dv-actions{display:flex;flex-wrap:wrap;gap:9px}
-.shots-title{margin:20px 0 12px;font-size:.94rem;font-weight:700;color:var(--ink-strong);display:flex;align-items:center;gap:7px}
-.shots-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-@media(max-width:720px){.shots-row{grid-template-columns:1fr}}
-.shot-card{border-radius:20px;overflow:hidden;border:1px solid var(--rim);background:var(--glass-inset);box-shadow:var(--shadow-sm)}
-.shot-card svg{display:block;width:100%;height:auto}
-.shot-cap{padding:9px 12px;font-size:.76rem;color:var(--ink-strong);font-weight:600;text-align:center;background:var(--glass-strong)}
-.about-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}
-@media(max-width:720px){.about-grid{grid-template-columns:1fr}}
-.about-box{background:var(--glass-inset);border:1px solid var(--rim-soft);border-radius:20px;padding:18px;box-shadow:var(--shadow-inset)}
-.about-box h4{margin:0 0 8px;font-size:1rem;font-weight:700;color:var(--ink-strong)}
-.about-box p{margin:0 0 10px;color:var(--muted);font-size:.88rem;line-height:1.6}
-.feat-list{margin:0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.7}
-.info-table{width:100%;font-size:.82rem;border-collapse:collapse}
-.info-table td{padding:8px 0;border-bottom:1px solid var(--rim-soft);color:var(--muted)}
-.info-table tr:last-child td{border-bottom:0}
-.info-table td:last-child{text-align:right;color:var(--ink-strong);font-weight:600}
-
-/* Split Banner & Footer */
-.split-banner{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
-  background:var(--glass);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);
-  border:1px solid var(--rim);border-radius:var(--radius-card);padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow-lg);
-}
-.split-banner b{display:block;font-size:.96rem;font-weight:700;color:var(--ink-strong)}
-.split-banner span{font-size:.8rem;color:var(--muted)}
-
-footer{
-  max-width:1072px;margin:22px auto 24px;padding:14px 20px;
-  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-  border:1px solid var(--rim);border-radius:999px;text-align:center;color:var(--muted);font-size:.8rem;
-  box-shadow:var(--shadow-sm);
-}
-footer a{color:var(--accent);text-decoration:none;font-weight:600}
-
-/* Three-Dot Dropdown */
-.dots-menu{
-  position:fixed;top:72px;right:16px;z-index:120;width:min(276px,calc(100vw - 32px));
-  background:var(--glass-solid);backdrop-filter:blur(34px) saturate(200%);-webkit-backdrop-filter:blur(34px) saturate(200%);
-  border:1px solid var(--rim);border-radius:24px;padding:7px;box-shadow:var(--shadow-lg);
-  display:none;flex-direction:column;gap:3px;animation:liquidFade .16s ease both;
-}
-.dots-menu.open{display:flex}
-.dm-item{
-  width:100%;justify-content:flex-start;text-align:left;padding:10px 13px;border-radius:15px;border:0;box-shadow:none;
-  background:transparent;color:var(--ink-strong);font-size:.86rem;font-weight:600;
-  text-decoration:none;display:flex;align-items:center;gap:10px;backdrop-filter:none;
-}
-.dm-item:hover{background:var(--glass-inset);transform:none;box-shadow:none;border-color:transparent}
-.dm-sep{height:1px;background:var(--rim-soft);margin:4px 10px}
+.dock-btn:hover{transform:none;box-shadow:none;background:transparent;color:var(--ink-strong)}
+.dock-btn.active{color:var(--accent);font-weight:700}
 
 </style>
 </head>
@@ -922,354 +746,75 @@ footer a{color:var(--accent);text-decoration:none;font-weight:600}
   <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)"/></symbol>
 </svg>
 <canvas id="confetti-cv" aria-hidden="true"></canvas>
-<noscript>
-  <div style="background:#0f172a;color:#fff;padding:12px 16px;text-align:center;font-size:13px;font-weight:600">
-    Aap file ko offline HTML Viewer mein dekh rahe hain. Games khelne ke liye Chrome mein <u>https://pvtmikeren.github.io</u> kholein.
-  </div>
-</noscript>
+
+<!-- Pure White Liquid Glass Launch Splash -->
+<div id="app-splash" aria-hidden="true">
+  <div class="sp-logo"><svg class="ic"><use href="#i-brand"/></svg></div>
+  <div class="sp-title">Game Arena</div>
+  <div class="sp-sub">Liquid Glass · v31.0</div>
+  <div class="sp-bar"><i></i></div>
+</div>
+
 <div class="glass-orbs" aria-hidden="true">
   <div class="g-orb o1"></div>
   <div class="g-orb o2"></div>
   <div class="g-orb o3"></div>
 </div>
 
-<!-- Transparent Liquid Glass Top Bar with Sliding Pill Indicator -->
-<header class="topbar web-only">
-  <div class="topbar-in">
-    <a class="brand" href="#view-home" onclick="goPage('home');return false;">
+<!-- Transparent Liquid Glass Top Bar (5-Tap Encrypted Vault on #app-logo) -->
+<header class="app-nav-top">
+  <div class="app-nav-in">
+    <div class="a-brand" id="app-logo" title="Game Arena">
       <div class="brand-gem"><svg class="ic"><use href="#i-brand"/></svg></div>
-      <span>Game Arena</span>
-    </a>
-    <nav class="nav-tabs" id="web-nav-tabs" aria-label="Main navigation">
-      <span class="nav-slider" aria-hidden="true"></span>
-      <a class="nav-tab current" data-nav="home" href="#view-home" onclick="goPage('home');return false;"><svg class="ic ic-sm"><use href="#i-home"/></svg> Home</a>
-      <a class="nav-tab" data-nav="store" href="#view-store" onclick="goPage('store');return false;"><svg class="ic ic-sm"><use href="#i-store"/></svg> Store</a>
-      <a class="nav-tab" data-nav="arena" href="#view-arena" onclick="goPage('arena');return false;"><svg class="ic ic-sm"><use href="#i-gamepad"/></svg> Arena</a>
-      <a class="nav-tab" data-nav="social" href="#view-social" onclick="goPage('social');return false;"><svg class="ic ic-sm"><use href="#i-users"/></svg> Friends <span class="req-badge" hidden>0</span></a>
-    </nav>
-    <div class="nav-right">
-      <button class="btn-outline btn-sm" id="nav-acc-btn" type="button" onclick="ACCOUNT&&ACCOUNT.username?goPage('social'):openAuthModal()"><svg class="ic ic-sm"><use href="#i-user"/></svg> Sign In</button>
-      <button class="btn-outline btn-sm btn-icon" id="theme-toggle" type="button" aria-label="Switch Theme" title="Switch Theme"><svg class="ic ic-sm"><use href="#i-sun"/></svg></button>
-      <button class="btn-outline btn-sm btn-icon dots-btn" id="web-dots" type="button" aria-label="Menu" title="Menu"><svg class="ic ic-sm"><use href="#i-more"/></svg></button>
+      <div class="a-brand-txt">
+        <b>Game Arena</b>
+        <small id="app-handle-sub">Play · Compete · Win</small>
+      </div>
+    </div>
+    <div class="a-pills">
+      <button class="mini-pill" id="nav-acc-btn" type="button" onclick="ACCOUNT&&ACCOUNT.username?openTab('social'):openAuthModal()"><svg class="ic ic-sm"><use href="#i-user"/></svg> Sign In</button>
+      <button class="mini-pill" id="hud-coins-pill" type="button" onclick="openTab('quests')"><svg class="ic ic-sm"><use href="#i-coin"/></svg> 60</button>
     </div>
   </div>
 </header>
 
-<!-- Transparent Liquid Glass Mobile Bottom Dock with Sliding Pill -->
-<nav class="mob-bar web-only" id="web-mob-bar" aria-label="Mobile navigation">
-  <span class="nav-slider" aria-hidden="true"></span>
-  <a class="mob-btn current" data-nav="home" href="#view-home" onclick="goPage('home');return false;"><svg class="ic"><use href="#i-home"/></svg> Home</a>
-  <a class="mob-btn" data-nav="store" href="#view-store" onclick="goPage('store');return false;"><svg class="ic"><use href="#i-store"/></svg> Store</a>
-  <a class="mob-btn" data-nav="arena" href="#view-arena" onclick="goPage('arena');return false;"><svg class="ic"><use href="#i-gamepad"/></svg> Arena</a>
-  <a class="mob-btn" data-nav="social" href="#view-social" onclick="goPage('social');return false;"><svg class="ic"><use href="#i-users"/></svg> Friends</a>
-</nav>
-
-<!-- Fallback App-Only Header -->
-<header class="app-head app-only">
-  <div class="app-topbar">
-    <div class="app-brand-wrap">
-      <div class="brand-gem"><svg class="ic"><use href="#i-brand"/></svg></div>
-      <div>
-        <h1 id="app-logo">Game Arena</h1>
-        <span>LIQUID GLASS EDITION</span>
-      </div>
-    </div>
-    <button class="btn-outline btn-sm btn-icon dots-btn" id="app-dots" type="button" aria-label="App Menu"><svg class="ic ic-sm"><use href="#i-more"/></svg></button>
-  </div>
-</header>
-
-<!-- ==================== PAGE 1: HOME ==================== -->
-<section id="view-home" class="view active web-only">
-  <div class="wrap">
-    <div class="home-hero">
-      <div class="hero-glass-panel lg-sheen">
-        <div class="hero-badge"><span class="pulse"></span> LIQUID GLASS v31 · 17 GAMES · LIVE 1V1</div>
-        <h1 id="logo">Pure Liquid Glass <span>Game Arena</span></h1>
-        <p class="home-lead">Minimalist white liquid-glass gaming ecosystem. Sign in with Gmail, claim your unique Instagram-style <b>@username</b>, add friends, and play 17+ zero-ad games online or via standalone Android APK.</p>
-        <div class="home-cta-group">
-          <a class="nav-link-btn btn-primary big-btn" href="#view-arena" onclick="goPage('arena');return false;"><svg class="ic ic-sm"><use href="#i-play"/></svg> Enter Arena</a>
-          <a class="nav-link-btn btn-outline big-btn" href="#view-social" onclick="goPage('social');return false;"><svg class="ic ic-sm"><use href="#i-users"/></svg> Friends &amp; 1v1</a>
-          <a class="nav-link-btn btn-outline big-btn" href="app/"><svg class="ic ic-sm"><use href="#i-smartphone"/></svg> Standalone App</a>
-        </div>
-      </div>
-
-      <div class="stage-box lg-sheen" id="stage-3d" title="Drag to rotate prism">
-        <div class="gyro" id="gyro">
-          <div class="ring r1"></div>
-          <div class="ring r2"></div>
-          <div class="ring r3"></div>
-          <div class="core-cube">
-            <div class="c-face cf1"><svg class="ic"><use href="#i-brand"/></svg></div>
-            <div class="c-face cf2"><svg class="ic"><use href="#i-chess"/></svg></div>
-            <div class="c-face cf3"><svg class="ic"><use href="#i-flask"/></svg></div>
-            <div class="c-face cf4"><svg class="ic"><use href="#i-zap"/></svg></div>
-            <div class="c-face cf5"><svg class="ic"><use href="#i-trophy"/></svg></div>
-            <div class="c-face cf6"><svg class="ic"><use href="#i-users"/></svg></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="bento-strip">
-      <div class="bento-stat lg-sheen">
-        <div class="bs-dot"><svg class="ic"><use href="#i-gamepad"/></svg></div>
-        <div><div class="bs-num">17+</div><div class="bs-lbl">Instant Games</div></div>
-      </div>
-      <div class="bento-stat lg-sheen">
-        <div class="bs-dot"><svg class="ic"><use href="#i-swords"/></svg></div>
-        <div><div class="bs-num">1v1</div><div class="bs-lbl">Live Multiplayer</div></div>
-      </div>
-      <div class="bento-stat lg-sheen">
-        <div class="bs-dot"><svg class="ic"><use href="#i-user-check"/></svg></div>
-        <div><div class="bs-num">@ID</div><div class="bs-lbl">Unique Handles</div></div>
-      </div>
-      <div class="bento-stat lg-sheen">
-        <div class="bs-dot"><svg class="ic"><use href="#i-shield"/></svg></div>
-        <div><div class="bs-num">0 Ads</div><div class="bs-lbl">Verified APKs</div></div>
-      </div>
-    </div>
-
-    <div class="gateway-grid">
-      <a class="gate-card lg-sheen" href="#view-store" onclick="goPage('store');return false;">
-        <div>
-          <div class="gate-top">
-            <div class="gate-ico"><svg class="ic ic-lg"><use href="#i-store"/></svg></div>
-            <span class="gate-arrow">Explore <svg class="ic ic-sm"><use href="#i-arrow-right"/></svg></span>
-          </div>
-          <h3 style="margin-top:14px">Official App Store</h3>
-          <p>Download verified Game Arena APKs with clean previews, version history, and standalone app access.</p>
-        </div>
-      </a>
-
-      <a class="gate-card lg-sheen" href="#view-social" onclick="goPage('social');return false;">
-        <div>
-          <div class="gate-top">
-            <div class="gate-ico"><svg class="ic ic-lg"><use href="#i-users"/></svg></div>
-            <span class="gate-arrow">Connect <svg class="ic ic-sm"><use href="#i-arrow-right"/></svg></span>
-          </div>
-          <h3 style="margin-top:14px">Friends &amp; 1v1 Lobby</h3>
-          <p>Sign in with Gmail, pick your unique @username, search players, accept friend requests, and duel live.</p>
-        </div>
-      </a>
-
-      <a class="gate-card lg-sheen" href="mailto:pvt.mikeren@gmail.com?subject=Game%20Arena%20Support">
-        <div>
-          <div class="gate-top">
-            <div class="gate-ico"><svg class="ic ic-lg"><use href="#i-mail"/></svg></div>
-            <span class="gate-arrow">Mail <svg class="ic ic-sm"><use href="#i-arrow-right"/></svg></span>
-          </div>
-          <h3 style="margin-top:14px">Direct Support</h3>
-          <p>Questions or app requests? Reach us at <b>pvt.mikeren@gmail.com</b>.</p>
-        </div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== PAGE 2: APP STORE ==================== -->
-<section id="view-store" class="view web-only">
-  <div class="wrap">
-    <div class="page-header lg-sheen">
-      <div>
-        <a class="nav-link-btn btn-outline btn-sm" href="#view-home" onclick="goPage('home');return false;" style="margin-bottom:8px"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg> Back to Home</a>
-        <div class="kicker">Official Distribution</div>
-        <h2><svg class="ic ic-lg"><use href="#i-store"/></svg> App Store Catalog</h2>
-      </div>
+<main class="app-wrap">
+  <!-- TAB 1: GAMES -->
+  <section id="tab-games" class="app-screen active">
+    <div class="app-search-row">
       <div class="search-box">
         <svg class="ic ic-sm"><use href="#i-search"/></svg>
-        <input id="app-search" type="search" placeholder="Search apps &amp; games...">
+        <input id="game-search" type="search" placeholder="Search 17 games...">
       </div>
     </div>
-    <div class="app-grid" id="app-store-grid">
-      <div class="app-card lg-sheen" onclick="openAppDetail('game-arena')">
-        <div class="ac-head">
-          <div class="ac-icon"><svg class="ic ic-lg"><use href="#i-brand"/></svg></div>
-          <div class="ac-info">
-            <h3>Game Arena (All-in-One)</h3>
-            <div class="ac-cat">Arcade &amp; Brain Hub</div>
-            <div class="ac-rating">4.9 · v31.0</div>
-          </div>
-        </div>
-        <p class="ac-desc">17+ Games · Liquid Glass · Friends 1v1 · RPG XP</p>
-        <div class="ac-foot">
-          <span class="ac-size">4.2 MB (APK)</span>
-          <a class="get btn-sm" href="GameArena.apk" download onclick="event.stopPropagation()"><svg class="ic ic-sm"><use href="#i-download"/></svg> Download APK</a>
-        </div>
-      </div>
-
-      <div class="app-card lg-sheen" onclick="openAppDetail('chess-master')">
-        <div class="ac-head">
-          <div class="ac-icon"><svg class="ic ic-lg"><use href="#i-chess"/></svg></div>
-          <div class="ac-info">
-            <h3>Chess Arena 1v1</h3>
-            <div class="ac-cat">Strategy Board</div>
-            <div class="ac-rating">4.9 · v2.4</div>
-          </div>
-        </div>
-        <p class="ac-desc">5-Level Smart AI Bot + Live Friend Duel Link</p>
-        <div class="ac-foot">
-          <span class="ac-size">Web + Built-in APK</span>
-          <button class="btn-outline btn-sm" type="button" onclick="event.stopPropagation();openAppDetail('chess-master')"><svg class="ic ic-sm"><use href="#i-arrow-up-right"/></svg> Open</button>
-        </div>
-      </div>
-
-      <div class="app-card lg-sheen" onclick="openAppDetail('element-lab')">
-        <div class="ac-head">
-          <div class="ac-icon"><svg class="ic ic-lg"><use href="#i-flask"/></svg></div>
-          <div class="ac-info">
-            <h3>Element Alchemy Lab</h3>
-            <div class="ac-cat">Sandbox Puzzle</div>
-            <div class="ac-rating">4.8 · v3.1</div>
-          </div>
-        </div>
-        <p class="ac-desc">Combine Elements &amp; Discover 85+ Secret Recipes</p>
-        <div class="ac-foot">
-          <span class="ac-size">Web + Built-in APK</span>
-          <button class="btn-outline btn-sm" type="button" onclick="event.stopPropagation();openAppDetail('element-lab')"><svg class="ic ic-sm"><use href="#i-arrow-up-right"/></svg> Open</button>
-        </div>
-      </div>
-
-      <div class="app-card lg-sheen" onclick="openAppDetail('neon-snake')">
-        <div class="ac-head">
-          <div class="ac-icon"><svg class="ic ic-lg"><use href="#i-snake"/></svg></div>
-          <div class="ac-info">
-            <h3>Neon Snake Arcade</h3>
-            <div class="ac-cat">Classic Arcade</div>
-            <div class="ac-rating">4.7 · v1.9</div>
-          </div>
-        </div>
-        <p class="ac-desc">Classic Retro Grid Action with High-Score Tracking</p>
-        <div class="ac-foot">
-          <span class="ac-size">Web + Built-in APK</span>
-          <button class="btn-outline btn-sm" type="button" onclick="event.stopPropagation();openAppDetail('neon-snake')"><svg class="ic ic-sm"><use href="#i-arrow-up-right"/></svg> Open</button>
-        </div>
-      </div>
-
-      <div class="app-card lg-sheen" onclick="openAppDetail('stick-dash')">
-        <div class="ac-head">
-          <div class="ac-icon"><svg class="ic ic-lg"><use href="#i-runner"/></svg></div>
-          <div class="ac-info">
-            <h3>Stickman Rebirth Arena</h3>
-            <div class="ac-cat">Arcade Runner</div>
-            <div class="ac-rating">4.8 · v31.0</div>
-          </div>
-        </div>
-        <p class="ac-desc">Lab Arena Stickman Combat, Jump, Slash &amp; Dash</p>
-        <div class="ac-foot">
-          <span class="ac-size">Web + Built-in APK</span>
-          <button class="btn-outline btn-sm" type="button" onclick="event.stopPropagation();openAppDetail('stick-dash')"><svg class="ic ic-sm"><use href="#i-arrow-up-right"/></svg> Open</button>
-        </div>
-      </div>
-
-      <div class="app-card lg-sheen" onclick="openAppDetail('speed-math')">
-        <div class="ac-head">
-          <div class="ac-icon"><svg class="ic ic-lg"><use href="#i-calc"/></svg></div>
-          <div class="ac-info">
-            <h3>Speed Math &amp; Brain Lab</h3>
-            <div class="ac-cat">Brain Training</div>
-            <div class="ac-rating">4.8 · v2.0</div>
-          </div>
-        </div>
-        <p class="ac-desc">30-Second Mental Math, Color Trap &amp; Memory Grid</p>
-        <div class="ac-foot">
-          <span class="ac-size">Web + Built-in APK</span>
-          <button class="btn-outline btn-sm" type="button" onclick="event.stopPropagation();openAppDetail('speed-math')"><svg class="ic ic-sm"><use href="#i-arrow-up-right"/></svg> Open</button>
-        </div>
-      </div>
+    <div class="chip-row" id="cat-chips">
+      <span class="nav-slider" aria-hidden="true"></span>
+      <button class="chip on" data-cat="all" type="button">All</button>
+      <button class="chip" data-cat="multi" type="button">1v1 Live</button>
+      <button class="chip" data-cat="math" type="button">Fast Math</button>
+      <button class="chip" data-cat="mem" type="button">Memory</button>
+      <button class="chip" data-cat="focus" type="button">Focus</button>
+      <button class="chip" data-cat="arcade" type="button">Arcade</button>
     </div>
-  </div>
-</section>
-
-<!-- ==================== PAGE 3: APP DETAIL ==================== -->
-<section id="view-detail" class="view web-only">
-  <div class="wrap" id="app-detail-container"></div>
-</section>
-
-<!-- ==================== PAGE 4: WEB ARENA ==================== -->
-<section id="view-arena" class="view">
-  <div class="wrap">
-    <div class="page-header web-only lg-sheen">
-      <div>
-        <a class="nav-link-btn btn-outline btn-sm" href="#view-home" onclick="goPage('home');return false;" style="margin-bottom:8px"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg> Back to Home</a>
-        <div class="kicker">Instant Browser Play</div>
-        <h2><svg class="ic ic-lg"><use href="#i-gamepad"/></svg> Web Gaming Arena</h2>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="nav-link-btn btn-outline btn-sm" href="#view-social" onclick="goPage('social');return false;"><svg class="ic ic-sm"><use href="#i-users"/></svg> Friends 1v1</a>
-        <a class="nav-link-btn btn-outline btn-sm" href="#view-store" onclick="goPage('store');return false;"><svg class="ic ic-sm"><use href="#i-store"/></svg> Store</a>
-      </div>
+    <div class="recent-box" id="recent-box" hidden>
+      <span class="sec-label">Recently Played</span>
+      <div class="recent-row" id="recent-row"></div>
     </div>
-    <div class="split-banner web-only">
-      <div>
-        <b>Standalone Liquid Glass App</b>
-        <span>Launch the dedicated 4-tab standalone app without website navigation.</span>
-      </div>
-      <a class="nav-link-btn btn-primary btn-sm" href="app/"><svg class="ic ic-sm"><use href="#i-smartphone"/></svg> Open App</a>
-    </div>
+    <div id="list"></div>
+  </section>
 
-    <div class="xp-hud lg-sheen" id="xp-hud" role="button" tabindex="0" onclick="openProfile()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfile()}">
-      <div class="xp-left">
-        <div class="av-pod" id="hud-av"><svg class="ic ic-lg"><use href="#i-brand"/></svg></div>
-        <div class="xp-meta">
-          <div class="xp-top">
-            <span class="xp-name" id="hud-name">Player</span>
-            <span class="xp-rank" id="hud-rank">Lv.1 Rookie</span>
-          </div>
-          <div class="xp-bar"><div class="xp-fill" id="hud-xp-fill" style="width:0%"></div></div>
-          <div class="xp-sub" id="hud-xp-txt">0 / 100 XP · Tap for Quests</div>
-        </div>
-      </div>
-      <div class="xp-right">
-        <span class="hud-pill coins" id="hud-coins"><svg class="ic ic-sm"><use href="#i-coin"/></svg> 60</span>
-        <span class="hud-pill" id="hud-quests"><svg class="ic ic-sm"><use href="#i-trophy"/></svg> 0/3</span>
-      </div>
+  <!-- DEDICATED GAME PLAYER -->
+  <section id="tab-play" class="app-screen">
+    <div class="play-bar">
+      <button class="btn-outline btn-sm" id="play-back-btn" type="button" onclick="backToGames()"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg> Games</button>
+      <b id="play-title">Game</b>
+      <button class="btn-outline btn-sm btn-icon" id="play-snd-btn" type="button" aria-label="Toggle Sound"><svg class="ic ic-sm"><use href="#i-volume"/></svg></button>
     </div>
+    <div id="play-stage"></div>
+  </section>
 
-    <main id="list">
-      <h3><svg class="ic ic-sm"><use href="#i-zap"/></svg> Fast Math</h3>
-      <div class="menu">
-        <button style="--tile-accent:#f97316" onclick="launchGame(truth)"><span class="g-ico"><svg class="ic"><use href="#i-check-circle"/></svg></span>True or False</button>
-        <button style="--tile-accent:#f97316" onclick="launchGame(sprint)"><span class="g-ico"><svg class="ic"><use href="#i-calc"/></svg></span>Speed Math</button>
-        <button style="--tile-accent:#ec4899" onclick="launchGame(mathDuel)"><span class="g-ico"><svg class="ic"><use href="#i-gauge"/></svg></span>1v1 Math Race</button>
-      </div>
-      <h3><svg class="ic ic-sm"><use href="#i-brain"/></svg> Memory</h3>
-      <div class="menu">
-        <button style="--tile-accent:#0284c7" onclick="launchGame(digits)"><span class="g-ico"><svg class="ic"><use href="#i-hash"/></svg></span>Number Memory</button>
-        <button style="--tile-accent:#0284c7" onclick="launchGame(tiles)"><span class="g-ico"><svg class="ic"><use href="#i-grid"/></svg></span>Tile Memory</button>
-        <button style="--tile-accent:#0284c7" onclick="launchGame(memory)"><span class="g-ico"><svg class="ic"><use href="#i-cards"/></svg></span>Match Pairs</button>
-      </div>
-      <h3><svg class="ic ic-sm"><use href="#i-crosshair"/></svg> Focus</h3>
-      <div class="menu">
-        <button style="--tile-accent:#10b981" onclick="launchGame(colors)"><span class="g-ico"><svg class="ic"><use href="#i-droplet"/></svg></span>Color Trap</button>
-        <button style="--tile-accent:#10b981" onclick="launchGame(trail)"><span class="g-ico"><svg class="ic"><use href="#i-compass"/></svg></span>Number Trail</button>
-      </div>
-      <h3><svg class="ic ic-sm"><use href="#i-gamepad"/></svg> Arcade</h3>
-      <div class="menu">
-        <button style="--tile-accent:#6366f1" onclick="launchGame(ttt)"><span class="g-ico"><svg class="ic"><use href="#i-ttt"/></svg></span>Tic Tac Toe</button>
-        <button style="--tile-accent:#6366f1" onclick="launchGame(chess)"><span class="g-ico"><svg class="ic"><use href="#i-chess"/></svg></span>Chess</button>
-        <button style="--tile-accent:#8b5cf6" onclick="launchGame(snake)"><span class="g-ico"><svg class="ic"><use href="#i-snake"/></svg></span>Snake</button>
-        <button style="--tile-accent:#8b5cf6" onclick="launchGame(rps)"><span class="g-ico"><svg class="ic"><use href="#i-hand"/></svg></span>Rock Paper</button>
-        <button style="--tile-accent:#8b5cf6" onclick="launchGame(guess)"><span class="g-ico"><svg class="ic"><use href="#i-crosshair"/></svg></span>Guess the Number</button>
-        <button style="--tile-accent:#10b981" onclick="launchGame(lab)"><span class="g-ico"><svg class="ic"><use href="#i-flask"/></svg></span>Element Lab</button>
-        <button style="--tile-accent:#6366f1" onclick="launchGame(stickDash)"><span class="g-ico"><svg class="ic"><use href="#i-runner"/></svg></span>Stickman Rebirth</button>
-        <button style="--tile-accent:#ef4444" onclick="launchGame(cyberBlast)"><span class="g-ico"><svg class="ic"><use href="#i-rocket"/></svg></span>Cyber Boss Shooter</button>
-        <button style="--tile-accent:#0071e3" onclick="launchGame(game2048)"><span class="g-ico"><svg class="ic"><use href="#i-blocks"/></svg></span>2048 Neon</button>
-      </div>
-    </main>
-  </div>
-</section>
-
-<!-- ==================== PAGE 5: FRIENDS, SEARCH & LIVE 1V1 SOCIAL HUB ==================== -->
-<section id="view-social" class="view web-only">
-  <div class="wrap">
-    <div class="page-header lg-sheen">
-      <div>
-        <a class="nav-link-btn btn-outline btn-sm" href="#view-home" onclick="goPage('home');return false;" style="margin-bottom:8px"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg> Back to Home</a>
-        <div class="kicker">Social Multiplayer</div>
-        <h2><svg class="ic ic-lg"><use href="#i-users"/></svg> Friends &amp; Live 1v1</h2>
-      </div>
-      <button class="btn-outline btn-sm" type="button" onclick="document.getElementById('fb-box').showModal()"><svg class="ic ic-sm"><use href="#i-cloud"/></svg> Cloud Sync</button>
-    </div>
+  <!-- TAB 2: FRIENDS & LIVE 1V1 SOCIAL -->
+  <section id="tab-social" class="app-screen">
     
     <div class="glass-card" id="social-acct-card"></div>
 
@@ -1296,94 +841,103 @@ footer a{color:var(--accent);text-decoration:none;font-weight:600}
       </div>
     </div>
 
-  </div>
-</section>
+  </section>
 
-<footer class="web-only">
-  © 2026 Game Arena Official · <a href="mailto:pvt.mikeren@gmail.com?subject=Game%20Arena%20Support">pvt.mikeren@gmail.com</a> · Liquid Glass v31.0
-</footer>
-
-<!-- Three-Dot Dropdown Menu -->
-<div class="dots-menu" id="dots-menu">
-  <button class="dm-item" type="button" onclick="closeDots();goPage('social')"><svg class="ic ic-sm"><use href="#i-users"/></svg> Friends &amp; Account</button>
-  <button class="dm-item" type="button" onclick="closeDots();openProfile()"><svg class="ic ic-sm"><use href="#i-trophy"/></svg> Quests &amp; Emblems</button>
-  <button class="dm-item" type="button" onclick="closeDots();openSettings()"><svg class="ic ic-sm"><use href="#i-settings"/></svg> App Settings</button>
-  <button class="dm-item" type="button" onclick="closeDots();document.getElementById('faq-box').showModal()"><svg class="ic ic-sm"><use href="#i-help"/></svg> FAQ &amp; Help</button>
-  <a class="dm-item" href="mailto:pvt.mikeren@gmail.com?subject=Game%20Arena%20Support%20%2F%20Feedback" onclick="closeDots()"><svg class="ic ic-sm"><use href="#i-mail"/></svg> Support &amp; Mail</a>
-  <div class="dm-sep"></div>
-  <a class="dm-item" href="app/" onclick="closeDots()"><svg class="ic ic-sm"><use href="#i-smartphone"/></svg> Open Standalone App</a>
-  <a class="dm-item" id="visit-web-btn" href="https://pvtmikeren.github.io/?mode=web#view-home" onclick="closeDots()"><svg class="ic ic-sm"><use href="#i-globe"/></svg> Visit Official Website</a>
-</div>
-
-<!-- Settings Modal -->
-<dialog id="settings-box">
-  <h3 style="margin:0 0 8px;color:var(--ink-strong);font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:8px"><svg class="ic"><use href="#i-settings"/></svg> App Settings</h3>
-  <div class="set-row">
-    <div class="set-info"><svg class="ic"><use href="#i-volume"/></svg><div><b>Sound Effects</b><span>Minimal synth audio on taps &amp; wins</span></div></div>
-    <button class="btn-outline btn-sm" id="snd-toggle" type="button">ON</button>
-  </div>
-  <div class="set-row">
-    <div class="set-info"><svg class="ic"><use href="#i-vibrate"/></svg><div><b>Haptic Feedback</b><span>Subtle vibration on discoveries</span></div></div>
-    <button class="btn-outline btn-sm" id="vib-toggle" type="button">ON</button>
-  </div>
-  <div class="set-row">
-    <div class="set-info"><svg class="ic"><use href="#i-music"/></svg><div><b>Ambient Chiptune BGM</b><span>Procedural background music loop</span></div></div>
-    <button class="btn-outline btn-sm" id="bgm-toggle" type="button">OFF</button>
-  </div>
-  <div class="set-row">
-    <div class="set-info"><svg class="ic"><use href="#i-sun"/></svg><div><b>Glass Theme</b><span>Pure White, Pearl Rose, or Liquid Dark</span></div></div>
-    <button class="btn-outline btn-sm" id="modal-theme-btn" type="button">Pure White</button>
-  </div>
-  <div class="set-row">
-    <div class="set-info"><svg class="ic"><use href="#i-cloud"/></svg><div><b>Firebase Cloud Auth</b><span>Connect Google Sign-In &amp; global search</span></div></div>
-    <button class="btn-outline btn-sm" type="button" onclick="document.getElementById('settings-box').close();document.getElementById('fb-box').showModal()">Setup</button>
-  </div>
-  <div class="set-row">
-    <div class="set-info"><svg class="ic"><use href="#i-refresh"/></svg><div><b>Clear Cache &amp; Reload</b><span>Load latest version immediately</span></div></div>
-    <button class="btn-outline btn-sm" type="button" onclick="clearAppCache()">Refresh</button>
-  </div>
-  <p style="text-align:right;margin:14px 0 0"><button class="btn-primary btn-sm" type="button" onclick="document.getElementById('settings-box').close()">Done</button></p>
-</dialog>
-
-<!-- FAQ Modal -->
-<dialog id="faq-box">
-  <h3 style="margin:0 0 12px;color:var(--ink-strong);font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:8px"><svg class="ic"><use href="#i-help"/></svg> Help &amp; FAQ</h3>
-  <div class="faq-q"><b>1. How does Gmail Login &amp; unique @username work?</b><p>Sign in with Gmail in the Friends tab, pick a unique Instagram-style @username, and share your link or search friends to play 1v1 online.</p></div>
-  <div class="faq-q"><b>2. Does Game Arena work offline?</b><p>Yes. All 17 solo games, Chess vs Bot, and Element Lab work 100% offline.</p></div>
-  <div class="faq-q"><b>3. How do I play 1v1 online with friends?</b><p>Add a friend by @username and tap Play 1v1, or open Chess / Tic Tac Toe / 1v1 Math Race and tap Invite 1v1.</p></div>
-  <div class="faq-q" style="margin-bottom:0"><b>4. Need support?</b><p>Email us directly at <b>pvt.mikeren@gmail.com</b>.</p></div>
-  <p style="display:flex;justify-content:space-between;gap:8px;margin:14px 0 0">
-    <a class="get btn-sm" href="mailto:pvt.mikeren@gmail.com?subject=Game%20Arena%20Support"><svg class="ic ic-sm"><use href="#i-mail"/></svg> Mail Support</a>
-    <button class="btn-outline btn-sm" type="button" onclick="document.getElementById('faq-box').close()">Close</button>
-  </p>
-</dialog>
-
-<!-- Profile, Daily Quests & Emblem Shop Modal -->
-<dialog id="profile-box">
-  <div class="pf-head">
-    <div class="av-pod" id="pf-av" style="width:58px;height:58px"><svg class="ic ic-xl"><use href="#i-brand"/></svg></div>
-    <div style="flex:1;min-width:0">
-      <div class="xp-top" style="margin-bottom:4px">
-        <span class="xp-rank" id="pf-rank">Lv.1 Rookie</span>
-        <span class="hud-pill coins" id="pf-coins" style="padding:3px 9px;font-size:.7rem"><svg class="ic ic-sm"><use href="#i-coin"/></svg> 60</span>
+  <!-- TAB 3: QUESTS, STATS & EMBLEMS -->
+  <section id="tab-quests" class="app-screen">
+    <div class="tab-card lg-sheen">
+      <div class="pf-head" style="margin-bottom:10px">
+        <div class="av-pod" id="q-av" style="width:58px;height:58px"><svg class="ic ic-xl"><use href="#i-brand"/></svg></div>
+        <div style="flex:1;min-width:0">
+          <div class="xp-top" style="margin-bottom:5px">
+            <span class="xp-name" id="q-name">Player</span>
+            <span class="xp-rank" id="q-rank">Lv.1 Rookie</span>
+          </div>
+          <div class="xp-bar" style="max-width:none"><div class="xp-fill" id="q-xp-fill" style="width:0%"></div></div>
+          <div class="xp-sub" id="q-stats">0 / 100 XP · 0 Plays · 0 Wins</div>
+        </div>
       </div>
-      <div class="xp-bar" style="max-width:none"><div class="xp-fill" id="pf-xp-fill" style="width:0%"></div></div>
-      <div class="xp-sub" id="pf-stats">0 / 100 XP · 0 Plays · 0 Wins</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="hud-pill coins" id="q-coins"><svg class="ic ic-sm"><use href="#i-coin"/></svg> 60</span>
+        <button class="btn-primary btn-sm" type="button" onclick="shareScoreCard('Game Arena Profile', 'Level '+getLvl(PROFILE.xp)+' '+getRank(getLvl(PROFILE.xp))+' · '+PROFILE.wins+' Wins')"><svg class="ic ic-sm"><use href="#i-camera"/></svg> Share Rank Card</button>
+      </div>
     </div>
-  </div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <input id="pf-name-in" type="text" maxlength="18" placeholder="Display name" style="margin:0">
-    <button class="btn-primary btn-sm" id="pf-save-name" type="button">Save</button>
-  </div>
-  <div class="pf-sec-h">Daily Quests</div>
-  <div id="pf-quests"></div>
-  <div class="pf-sec-h">Vector Emblems (Unlock with Coins)</div>
-  <div class="av-grid" id="pf-avatars"></div>
-  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap">
-    <button class="btn-outline btn-sm" type="button" onclick="shareScoreCard('Game Arena Profile', 'Level '+getLvl(PROFILE.xp)+' '+getRank(getLvl(PROFILE.xp))+' · '+PROFILE.wins+' Wins')"><svg class="ic ic-sm"><use href="#i-camera"/></svg> Share Card</button>
-    <button class="btn-primary btn-sm" type="button" onclick="document.getElementById('profile-box').close()">Done</button>
-  </div>
-</dialog>
+
+    <div class="tab-card">
+      <h2><svg class="ic"><use href="#i-trophy"/></svg> Daily Quests</h2>
+      <div id="pf-quests"></div>
+    </div>
+
+    <div class="tab-card">
+      <h2><svg class="ic"><use href="#i-sparkles"/></svg> Vector Emblems</h2>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+        <input id="pf-name-in" type="text" maxlength="18" placeholder="Display name" style="margin:0">
+        <button class="btn-primary btn-sm" id="pf-save-name" type="button">Save</button>
+      </div>
+      <div class="av-grid" id="pf-avatars"></div>
+    </div>
+
+    <div class="tab-card">
+      <h2><svg class="ic"><use href="#i-star"/></svg> Personal Bests</h2>
+      <div class="best-grid" id="best-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SETTINGS & HELP -->
+  <section id="tab-settings" class="app-screen">
+    <div class="tab-card">
+      <h2><svg class="ic"><use href="#i-settings"/></svg> App Settings</h2>
+      <div class="set-row">
+        <div class="set-info"><svg class="ic"><use href="#i-volume"/></svg><div><b>Sound Effects</b><span>Minimal synth audio on taps &amp; wins</span></div></div>
+        <button class="btn-outline btn-sm" id="snd-toggle" type="button">ON</button>
+      </div>
+      <div class="set-row">
+        <div class="set-info"><svg class="ic"><use href="#i-vibrate"/></svg><div><b>Haptic Vibration</b><span>Vibrate on discoveries &amp; events</span></div></div>
+        <button class="btn-outline btn-sm" id="vib-toggle" type="button">ON</button>
+      </div>
+      <div class="set-row">
+        <div class="set-info"><svg class="ic"><use href="#i-music"/></svg><div><b>Ambient Chiptune BGM</b><span>Chill procedural background loop</span></div></div>
+        <button class="btn-outline btn-sm" id="bgm-toggle" type="button">OFF</button>
+      </div>
+      <div class="set-row">
+        <div class="set-info"><svg class="ic"><use href="#i-sun"/></svg><div><b>Glass Theme</b><span>Pure White, Pearl Rose, or Liquid Dark</span></div></div>
+        <button class="btn-outline btn-sm" id="modal-theme-btn" type="button">Pure White</button>
+      </div>
+      <div class="set-row">
+        <div class="set-info"><svg class="ic"><use href="#i-cloud"/></svg><div><b>Firebase Cloud Auth</b><span>Real Google Sign-In &amp; global friend sync</span></div></div>
+        <button class="btn-outline btn-sm" type="button" onclick="document.getElementById('fb-box').showModal()">Setup</button>
+      </div>
+      <div class="set-row">
+        <div class="set-info"><svg class="ic"><use href="#i-download"/></svg><div><b>Check for Updates</b><span>Current build: v31.0 Standalone</span></div></div>
+        <button class="btn-outline btn-sm" id="chk-upd-btn" type="button">Check</button>
+      </div>
+      <div class="set-row">
+        <div class="set-info"><svg class="ic"><use href="#i-refresh"/></svg><div><b>Clear Cache &amp; Reload</b><span>Reset app cache &amp; reload</span></div></div>
+        <button class="btn-outline btn-sm" type="button" onclick="clearAppCache()">Refresh</button>
+      </div>
+    </div>
+
+    <div class="tab-card faq-acc">
+      <h2><svg class="ic"><use href="#i-help"/></svg> Help &amp; Support</h2>
+      <details><summary>How do I add friends and play 1v1 online?</summary><p>Open the Friends tab, sign in with Gmail, choose your unique @username, search any player, send a friend request, and tap Play 1v1.</p></details>
+      <details><summary>Does Game Arena work offline?</summary><p>Yes. All 17 solo games, bots, XP, quests, and Element Lab work 100% offline.</p></details>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+        <a class="get btn-sm" href="mailto:pvt.mikeren@gmail.com?subject=Game%20Arena%20App%20Support"><svg class="ic ic-sm"><use href="#i-mail"/></svg> Mail Support</a>
+        <a class="nav-link-btn btn-outline btn-sm" href="https://pvtmikeren.github.io/?mode=web#view-home" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="#i-globe"/></svg> Official Website</a>
+      </div>
+      <p style="margin:14px 0 0;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);text-align:center">Game Arena App v31.0 · Liquid Glass Standalone · Zero Ads</p>
+    </div>
+  </section>
+</main>
+
+<!-- Transparent Liquid Glass 4-Tab Bottom Navigation Dock with Sliding Pill -->
+<nav class="app-dock" id="app-dock" aria-label="App navigation">
+  <span class="nav-slider" aria-hidden="true"></span>
+  <button class="dock-btn active" data-tab="games" type="button" onclick="openTab('games')"><svg class="ic"><use href="#i-gamepad"/></svg> Games</button>
+  <button class="dock-btn" data-tab="social" type="button" onclick="openTab('social')"><svg class="ic"><use href="#i-users"/></svg> Friends</button>
+  <button class="dock-btn" data-tab="quests" type="button" onclick="openTab('quests')"><svg class="ic"><use href="#i-trophy"/></svg> Quests</button>
+  <button class="dock-btn" data-tab="settings" type="button" onclick="openTab('settings')"><svg class="ic"><use href="#i-settings"/></svg> Settings</button>
+</nav>
 
 
 <!-- Gmail / Google Sign-In Modal -->
@@ -1471,17 +1025,22 @@ const $=id=>document.getElementById(id);
 function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text||'';if(fn)e.onclick=fn;return e}
 function card(title){const d=el('div');d.className='game';d.append(el('h2',title));return d}
 
-/* Liquid Glass Themes (White Priority First!) */
-const THEMES=[['liquid','Pure White','#f5f7fb','i-sun'],['pearl','Pearl Rose','#faf8fc','i-sparkles'],['obsidian','Liquid Dark','#090d16','i-moon']];
+setTimeout(()=>{const sp=$('app-splash');if(sp)sp.classList.add('hide')},(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)?60:580);
+
+const THEMES=[['liquid','Pure White','#f5f7fb'],['pearl','Pearl Rose','#faf8fc'],['obsidian','Liquid Dark','#090d16']];
 function applyTheme(idx){
- const [key,label,metaCol,icId]=THEMES[idx%THEMES.length];
+ const [key,label,metaCol]=THEMES[idx%THEMES.length];
  if(key==='liquid')document.documentElement.removeAttribute('data-theme');
  else document.documentElement.dataset.theme=key;
  try{localStorage.setItem('ga-theme',key==='liquid'?'':key)}catch(e){}
  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',metaCol);
- if($('theme-toggle')){$('theme-toggle').replaceChildren(svgEl(icId,'ic ic-sm'));$('theme-toggle').title=label}
  if($('modal-theme-btn'))$('modal-theme-btn').textContent=label;
 }
+let themeIdx=0;
+try{const cur=localStorage.getItem('ga-theme');const f=THEMES.findIndex(t=>t[0]===cur);if(f>0)themeIdx=f}catch(e){}
+applyTheme(themeIdx);
+if($('modal-theme-btn'))$('modal-theme-btn').onclick=()=>applyTheme(++themeIdx);
+
 document.addEventListener('pointermove',e=>{
  const elT=e.target.closest('.lg-sheen');if(!elT)return;
  const r=elT.getBoundingClientRect();
@@ -1499,76 +1058,16 @@ function syncSettingsUI(){
  if($('snd-toggle'))$('snd-toggle').textContent=soundOn?'ON':'OFF';
  if($('vib-toggle'))$('vib-toggle').textContent=vibOn?'ON':'OFF';
  if($('bgm-toggle'))$('bgm-toggle').textContent=bgmOn?'ON':'OFF';
+ if($('play-snd-btn'))$('play-snd-btn').replaceChildren(svgEl(soundOn?'i-volume':'i-volume-x','ic ic-sm'));
 }
-syncSettingsUI();
 if($('snd-toggle'))$('snd-toggle').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('ga-snd',soundOn?'1':'0')}catch(e){}syncSettingsUI()};
+if($('play-snd-btn'))$('play-snd-btn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('ga-snd',soundOn?'1':'0')}catch(e){}syncSettingsUI()};
 if($('vib-toggle'))$('vib-toggle').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem('ga-vib',vibOn?'1':'0')}catch(e){}syncSettingsUI()};
 if($('bgm-toggle'))$('bgm-toggle').onclick=()=>{bgmOn=!bgmOn;try{localStorage.setItem('ga-bgm',bgmOn?'1':'0')}catch(e){}syncSettingsUI();if(bgmOn)BGM.start();else BGM.stop()};
-function openSettings(){syncSettingsUI();$('settings-box').showModal()}
-function closeDots(){const m=$('dots-menu');if(m)m.classList.remove('open')}
-function toggleDots(e){e.stopPropagation();const m=$('dots-menu');if(m)m.classList.toggle('open')}
-if($('web-dots'))$('web-dots').onclick=toggleDots;
-if($('app-dots'))$('app-dots').onclick=toggleDots;
-if(_forceWeb&&$('visit-web-btn')){
- $('visit-web-btn').replaceChildren(svgEl('i-smartphone','ic ic-sm'),document.createTextNode('Back to App Mode'));
- $('visit-web-btn').href='https://pvtmikeren.github.io/';
-}
-document.addEventListener('click',e=>{if(!e.target.closest('#dots-menu')&&!e.target.closest('.dots-btn'))closeDots()});
 async function clearAppCache(){
- try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.filter(k=>!k.startsWith('arena-app-')).map(k=>caches.delete(k)))}}catch(e){}
+ try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('arena-app-')).map(k=>caches.delete(k)))}}catch(e){}
  location.reload();
 }
-
-/* 3D Prism Stage Interaction */
-const stage=$('stage-3d'),gyro=$('gyro');
-if(stage&&gyro){
- const mv=(cx,cy)=>{const r=stage.getBoundingClientRect();const x=(cx-r.left)/r.width-.5,y=(cy-r.top)/r.height-.5;gyro.style.transform=`rotateY(${x*38}deg) rotateX(${-y*32}deg)`};
- const rs=()=>{gyro.style.transform=''};
- stage.onpointermove=e=>mv(e.clientX,e.clientY);stage.onpointerleave=rs;stage.onpointerup=rs;
-}
-
-/* ==================== MULTI-PAGE ROUTER WITH SLIDING PILL & DIRECTIONAL SLIDE ==================== */
-const isStandalone=document.documentElement.classList.contains('is-app');
-const PAGE_ORDER=['home','store','arena','social'];
-let currentPage='home';
-
-function syncNavSliders(animate=true){
- const dNav=$('web-nav-tabs'),mNav=$('web-mob-bar');
- if(dNav)moveSlider(dNav,dNav.querySelector('.nav-tab.current'),animate);
- if(mNav)moveSlider(mNav,mNav.querySelector('.mob-btn.current'),animate);
-}
-function setActiveNav(key,animate=true){
- document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('current',b.dataset.nav===key));
- requestAnimationFrame(()=>syncNavSliders(animate));
-}
-addEventListener('resize',()=>syncNavSliders(false));
-
-function goPage(page,push=true){
- if(isStandalone){$('view-arena').classList.add('active');return}
- const prevIdx=PAGE_ORDER.indexOf(currentPage==='detail'?'store':currentPage);
- const nextIdx=PAGE_ORDER.indexOf(page==='detail'?'store':page);
- const dir=nextIdx>prevIdx?'slide-r':nextIdx<prevIdx?'slide-l':'';
- currentPage=page;
- document.querySelectorAll('.view').forEach(v=>{v.classList.remove('active','slide-r','slide-l')});
- const target=$('view-'+page);
- if(target){target.classList.add('active');if(dir)target.classList.add(dir)}
- setActiveNav(page==='detail'?'store':page,true);
- if(page==='social')renderSocialUI();
- if(push){try{history.pushState({page},'','#'+page)}catch(e){}}
- scrollTo(0,0);
-}
-
-window.addEventListener('popstate',e=>{
- const st=e.state;
- if(st&&st.page==='detail'&&st.appId)openAppDetail(st.appId,false);
- else if(st&&st.page)goPage(st.page,false);
- else{
-  const h=location.hash.replace('#','').replace('view-','');
-  if(h.startsWith('app/'))openAppDetail(h.slice(4),false);
-  else if(['store','arena','social','home'].includes(h))goPage(h,false);
-  else goPage('home',false);
- }
-});
 
 
 /* ==================== v31.0 SVG HELPERS & SLIDING LIQUID PILL ENGINE ==================== */
@@ -2345,294 +1844,6 @@ if(ACCOUNT&&!ACCOUNT.username)setTimeout(openUsernameGate,400);
 syncHUD();
 
 
-/* ==================== APP STORE CATALOG DATA ==================== */
-function makeShotSVG(bg1,bg2,title,sub,emoji,bars){
- const gid='g_'+title.replace(/\W/g,'');
- return `<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
-  <rect width="320" height="190" fill="#080b18"/>
-  <rect x="14" y="14" width="292" height="162" rx="18" fill="url(#${gid})" opacity="0.24"/>
-  <rect x="26" y="26" width="268" height="36" rx="10" fill="rgba(255,255,255,0.08)"/>
-  <text x="42" y="49" fill="#fff" font-family="sans-serif" font-size="14" font-weight="bold">${emoji} ${title}</text>
-  <text x="278" y="48" fill="#e879f9" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="end">PREVIEW</text>
-  ${bars}
-  <text x="160" y="164" fill="#cbd5e1" font-family="sans-serif" font-size="11" font-weight="600" text-anchor="middle">${sub}</text>
- </svg>`;
-}
-
-const STORE_APPS=[
- {
-  id:'game-arena',
-  name:'Game Arena (All-in-One)',
-  tagline:'17+ Games · Cyber Boss · 1v1 Math Race · RPG XP',
-  category:'Arcade & Brain Hub',
-  version:'v31.0',
-  size:'4.2 MB (APK)',
-  rating:'4.9',
-  icon:'i-brand',
-  grad:'linear-gradient(135deg,#e879f9,#6366f1)',
-  apk:'GameArena.apk',
-  webGame:null,
-  about:'Game Arena is an all-in-one lightweight gaming hub built for fast offline play and instant 1v1 friend matches. Includes Chess, Tic Tac Toe, Element Alchemy Lab, Snake, Speed Math, and Memory trainers with zero advertisements.',
-  features:[
-   '17+ built-in brain, memory, focus & arcade games in one tiny app',
-   '1-Tap Peer-to-Peer friend invite links for Chess & Tic Tac Toe',
-   'Works 100% offline with automatic over-the-air updates',
-   'Zero ads, zero tracking, and instant launch speed'
-  ],
-  shots:[
-   {cap:'Main Arcade Hub',svg:makeShotSVG('#e879f9','#6366f1','Game Arena Hub','4 Categories · 17+ Instant Games','🎮','<rect x="28" y="74" width="126" height="34" rx="10" fill="#ea580c"/><rect x="166" y="74" width="126" height="34" rx="10" fill="#0284c7"/><rect x="28" y="116" width="126" height="34" rx="10" fill="#059669"/><rect x="166" y="116" width="126" height="34" rx="10" fill="#7c3aed"/>')},
-   {cap:'1v1 Live Multiplayer',svg:makeShotSVG('#8b5cf6','#ec4899','Friend Invite Link','Play Chess & Tic Tac Toe Live','🔗','<rect x="44" y="78" width="232" height="30" rx="15" fill="rgba(232,121,249,0.22)" stroke="#e879f9"/><text x="160" y="97" fill="#fff" font-family="sans-serif" font-size="11" text-anchor="middle">pvtmikeren.github.io/?g=chess&amp;join=live</text><rect x="95" y="118" width="130" height="28" rx="14" fill="#10b981"/><text x="160" y="136" fill="#04120c" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">📤 Share Invite</text>')},
-   {cap:'Offline Mode Ready',svg:makeShotSVG('#10b981','#0284c7','Zero Ads · Offline','Play Anywhere Without Internet','⚡','<circle cx="110" cy="110" r="24" fill="rgba(16,185,129,0.25)" stroke="#10b981"/><text x="110" y="115" fill="#fff" font-size="16" text-anchor="middle">✓</text><circle cx="210" cy="110" r="24" fill="rgba(56,189,248,0.25)" stroke="#38bdf8"/><text x="210" y="115" fill="#fff" font-size="16" text-anchor="middle">0 Ads</text>')}
-  ]
- },
- {
-  id:'chess-master',
-  name:'Chess Arena 1v1',
-  tagline:'5-Level Smart AI Bot + Live Friend Duel Link',
-  category:'Strategy Board',
-  version:'v2.4',
-  size:'Web + Built-in APK',
-  rating:'4.9',
-  icon:'i-chess',
-  grad:'linear-gradient(135deg,#6366f1,#a855f7)',
-  apk:null,
-  webGame:'Chess',
-  about:'Challenge a progressive 5-level Chess engine with castling, en-passant, and check detection—or generate a 1-tap invite link to play live against your friend on any phone.',
-  features:[
-   '5 progressive AI difficulty levels that unlock as you win',
-   'Full legal move highlights & check warnings',
-   '2-Player pass-and-play mode + Online PeerJS friend link'
-  ],
-  shots:[
-   {cap:'Interactive 8x8 Board',svg:makeShotSVG('#6366f1','#a855f7','Chess Arena','Legal Move Highlights & Check Alert','♟️','<rect x="85" y="72" width="150" height="74" rx="8" fill="#1e1b4b" stroke="#818cf8"/><text x="160" y="105" fill="#fff" font-size="22" text-anchor="middle">♜ ♞ ♝ ♛ ♚</text><text x="160" y="133" fill="#cbd5e1" font-size="22" text-anchor="middle">♙ ♘ ♗ ♕ ♔</text>')},
-   {cap:'5 Bot Levels',svg:makeShotSVG('#4f46e5','#0284c7','Smart AI Engine','Level 1 Beginner to Level 5 Master','🤖','<rect x="45" y="85" width="230" height="18" rx="9" fill="#1e293b"/><rect x="45" y="85" width="185" height="18" rx="9" fill="#38bdf8"/><text x="160" y="128" fill="#fff" font-family="sans-serif" font-size="12" text-anchor="middle">Level 4 Unlocked ⬆️</text>')},
-   {cap:'Instant 1v1 Link',svg:makeShotSVG('#7c3aed','#db2777','Play With Friends','No Login or Account Required','👥','<rect x="60" y="84" width="200" height="44" rx="12" fill="rgba(255,255,255,0.08)"/><text x="160" y="111" fill="#34d399" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">✅ Friend Connected</text>')}
-  ]
- },
- {
-  id:'element-lab',
-  name:'Element Alchemy Lab',
-  tagline:'Combine Elements & Discover 85+ Secret Recipes',
-  category:'Sandbox Puzzle',
-  version:'v3.1',
-  size:'Web + Built-in APK',
-  rating:'4.8',
-  icon:'i-flask',
-  grad:'linear-gradient(135deg,#059669,#10b981)',
-  apk:null,
-  webGame:'Element Lab',
-  about:'Start with 4 basic elements—Sun, Rain, Soil, and Seed—and drag them together on the alchemy board to discover 85+ items including Volcanoes, Robots, Rockets, and Aliens.',
-  features:[
-   '85+ hidden element combinations plus custom element creator',
-   'Smooth touch drag-and-drop alchemy canvas',
-   'Auto-saves all discovered items on your device'
-  ],
-  shots:[
-   {cap:'Drag & Fuse Reactor',svg:makeShotSVG('#059669','#0d9488','Element Lab','Drag One Item Onto Another','⚗️','<rect x="45" y="82" width="70" height="32" rx="10" fill="#1e293b"/><text x="80" y="102" fill="#fff" font-size="12" text-anchor="middle">☀️ Sun</text><text x="130" y="102" fill="#34d399" font-size="16">+</text><rect x="148" y="82" width="76" height="32" rx="10" fill="#1e293b"/><text x="186" y="102" fill="#fff" font-size="12" text-anchor="middle">🌧️ Rain</text><text x="242" y="102" fill="#fbbf24" font-size="13">= 🌈</text>')},
-   {cap:'85+ Discoveries',svg:makeShotSVG('#0284c7','#10b981','Collection Tracker','Unlock Rocket, Robot, UFO & More','🏆','<text x="160" y="105" fill="#fff" font-size="20" text-anchor="middle">🚀 🤖 🛸 🌋 🐉</text><text x="160" y="132" fill="#34d399" font-family="sans-serif" font-size="12" text-anchor="middle">✨ NEW: Astronaut Unlocked</text>')},
-   {cap:'Search & Hints',svg:makeShotSVG('#3b82f6','#6366f1','Recipe Lookup','Tap Locked Items for Clues','🔒','<rect x="55" y="84" width="210" height="36" rx="10" fill="rgba(255,255,255,0.08)"/><text x="160" y="106" fill="#cbd5e1" font-family="sans-serif" font-size="12" text-anchor="middle">⭐ Star = Telescope + Rainbow</text>')}
-  ]
- },
- {
-  id:'neon-snake',
-  name:'Neon Snake Arcade',
-  tagline:'Classic Retro Grid Action with High-Score Tracking',
-  category:'Classic Arcade',
-  version:'v1.9',
-  size:'Web + Built-in APK',
-  rating:'4.7',
-  icon:'i-snake',
-  grad:'linear-gradient(135deg,#ec4899,#f43f5e)',
-  apk:null,
-  webGame:'Snake',
-  about:'Fast-paced neon Snake built for responsive touch controls. Collect glowing energy blocks, grow your streak, and beat your personal best score offline.',
-  features:[
-   'Responsive on-screen directional D-pad controls',
-   'Automatic local high-score persistence',
-   'Crisp 60fps HTML5 Canvas rendering'
-  ],
-  shots:[
-   {cap:'Neon Canvas Arena',svg:makeShotSVG('#ec4899','#8b5cf6','Neon Snake','Eat Energy Blocks & Grow','🐍','<rect x="60" y="88" width="90" height="16" rx="6" fill="#38bdf8"/><circle cx="215" cy="96" r="9" fill="#f43f5e"/><text x="160" y="132" fill="#fff" font-family="sans-serif" font-size="12" text-anchor="middle">Score: 14 · Best: 28</text>')},
-   {cap:'Touch D-Pad Controls',svg:makeShotSVG('#f43f5e','#ea580c','One-Hand Play','Precision Arrow Buttons','🕹️','<text x="160" y="114" fill="#fff" font-size="22" text-anchor="middle">⬅️  ⬆️  ⬇️  ➡️</text>')},
-   {cap:'Instant Restart',svg:makeShotSVG('#6366f1','#ec4899','Zero Loading','Play Anytime Offline','⚡','<rect x="95" y="86" width="130" height="36" rx="18" fill="#10b981"/><text x="160" y="109" fill="#04120c" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">▶ PLAY NOW</text>')}
-  ]
- },
- {
-  id:'stick-dash',
-  name:'Stickman Rebirth Arena',
-  tagline:'Lab Arena Stickman Combat, Jump, Slash & Dash',
-  category:'Arcade Runner',
-  version:'v31.0',
-  size:'Web + Built-in APK',
-  rating:'4.8',
-  icon:'i-runner',
-  grad:'linear-gradient(135deg,#e879f9,#7c3aed)',
-  apk:null,
-  webGame:'Stickman Rebirth Arena',
-  about:'A clean, fast-paced stick-figure reflex runner game built directly into Game Arena. Time your jumps and dashes over obstacles while collecting glowing gems for high scores.',
-  features:[
-   'Smooth stick-figure jump & dash controls on mobile and desktop',
-   'Gem bonuses & progressive obstacle waves',
-   'Zero ads and instant play inside the web or APK hub'
-  ],
-  shots:[
-   {cap:'Stick Runner Track',svg:makeShotSVG('#e879f9','#7c3aed','Stick Dash','Jump & Dash Over Obstacles','🏃','<rect x="45" y="114" width="230" height="4" rx="2" fill="#e879f9"/><circle cx="95" cy="86" r="7" fill="#fff"/><line x1="95" y1="93" x2="95" y2="112" stroke="#fff" stroke-width="3"/><rect x="195" y="94" width="18" height="20" rx="4" fill="#f43f5e"/>')},
-   {cap:'Gem Collectibles',svg:makeShotSVG('#22d3ee','#6366f1','Bonus Gems','Grab Cyan Gems for +2 Points','💎','<circle cx="120" cy="100" r="9" fill="#22d3ee"/><circle cx="165" cy="88" r="9" fill="#22d3ee"/><circle cx="210" cy="100" r="9" fill="#22d3ee"/>')},
-   {cap:'One-Tap Controls',svg:makeShotSVG('#8b5cf6','#ec4899','Quick Reflex','Jump & Dash Anytime','⚡','<rect x="65" y="88" width="85" height="32" rx="16" fill="#6366f1"/><text x="107" y="108" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">⬆️ Jump</text><rect x="165" y="88" width="85" height="32" rx="16" fill="#e879f9"/><text x="207" y="108" fill="#05040a" font-size="11" font-weight="bold" text-anchor="middle">⚡ Dash</text>')}
-  ]
- },
- {
-  id:'speed-math',
-  name:'Speed Math & Brain Lab',
-  tagline:'30-Second Mental Math, Color Trap & Memory Grid',
-  category:'Brain Training',
-  version:'v2.0',
-  size:'Web + Built-in APK',
-  rating:'4.8',
-  icon:'i-calc',
-  grad:'linear-gradient(135deg,#ea580c,#f59e0b)',
-  apk:null,
-  webGame:'Speed Math',
-  about:'Sharpen your focus and calculation speed with 30-second rapid-fire math sprints, Stroop Color Trap challenges, Tile Memory sequences, and Number Trails.',
-  features:[
-   '30-second timed brain sprints for daily mental warmup',
-   'Includes Speed Math, True/False, Color Trap & Number Memory',
-   'Great for students and quick daily brain exercise'
-  ],
-  shots:[
-   {cap:'30s Math Sprint',svg:makeShotSVG('#ea580c','#f59e0b','Speed Math','Solve Fast Before Time Runs Out','🧮','<text x="160" y="102" fill="#fff" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">12 × 8 = ?</text><text x="160" y="130" fill="#fbbf24" font-family="sans-serif" font-size="12" text-anchor="middle">⏱ 24s  |  ⭐ Score: 18</text>')},
-   {cap:'Color Trap Focus',svg:makeShotSVG('#10b981','#3b82f6','Color Trap','Tap the Ink Color, Not the Word','🎨','<text x="160" y="112" fill="#ff5c6c" font-family="sans-serif" font-size="20" font-weight="bold" text-anchor="middle">BLUE</text>')},
-   {cap:'Memory Matrix',svg:makeShotSVG('#0284c7','#6366f1','Tile & Number Memory','Train Visual Recall','🧠','<text x="160" y="112" fill="#38bdf8" font-size="20" text-anchor="middle">🟦 🟦 ⬜ 🟦</text>')}
-  ]
- }
-];
-
-function openAppDetail(appId,push=true){
- const app=STORE_APPS.find(a=>a.id===appId);
- if(!app)return;
- const box=$('app-detail-container');
- if(!box)return;
-
- const d=el('div');d.className='detail-card';
-
- const backBtn=el('a');backBtn.append(svgEl('i-arrow-left','ic ic-sm'),document.createTextNode('Back to App Store'));
- backBtn.href='#view-store';
- backBtn.className='nav-link-btn btn-outline btn-sm';
- backBtn.onclick=e=>{e.preventDefault();goPage('store')};
-
- const top=el('div');top.className='dv-top';
- const left=el('div');left.className='dv-left';
- const ico=el('div');ico.className='dv-icon';ico.append(svgEl(app.icon,'ic ic-xl'));
- const titleBox=el('div');titleBox.className='dv-title';
- titleBox.append(
-  el('h2',app.name),
-  Object.assign(el('div','Game Arena Official · '+app.category),{className:'dv-dev'}),
-  Object.assign(el('div',`${app.rating}  •  ${app.version}  •  ${app.size}`),{className:'dv-badges'})
- );
- left.append(ico,titleBox);
-
- const acts=el('div');acts.className='dv-actions';
- if(app.apk){
-  const dl=el('a');dl.append(svgEl('i-download','ic ic-sm'),document.createTextNode('Download APK'));
-  dl.className='get';dl.href=app.apk;dl.setAttribute('download','');
-  acts.append(dl);
-  const openApp=el('a');openApp.append(svgEl('i-smartphone','ic ic-sm'),document.createTextNode('Open App'));
-  openApp.className='nav-link-btn btn-outline';openApp.href='app/';
-  acts.append(openApp);
- }
- const playBtn=el('a');playBtn.append(svgEl('i-play','ic ic-sm'),document.createTextNode(app.webGame?`Play ${app.name}`:'Enter Web Arena'));
- playBtn.href='#view-arena';
- playBtn.className='nav-link-btn '+(app.apk?'btn-outline':'btn-primary');
- playBtn.onclick=e=>{
-  e.preventDefault();
-  goPage('arena');
-  if(app.webGame){
-   const found=allEntries.find(g=>g[1]===app.webGame);
-   if(found)launchGame(found[2]);
-  }
- };
- acts.append(playBtn);
- top.append(left,acts);
-
- const shotsHead=el('div');shotsHead.className='shots-title';shotsHead.append(svgEl('i-camera','ic ic-sm'),document.createTextNode('App Screenshots & Preview'));
- const shotsRow=el('div');shotsRow.className='shots-row';
- app.shots.forEach(s=>{
-  const sc=el('div');sc.className='shot-card';
-  sc.innerHTML=s.svg+`<div class="shot-cap">${s.cap}</div>`;
-  shotsRow.append(sc);
- });
-
- const aboutGrid=el('div');aboutGrid.className='about-grid';
- const aboutBox=el('div');aboutBox.className='about-box';
- const ul=el('ul');ul.className='feat-list';
- app.features.forEach(f=>{const li=el('li',f);ul.append(li)});
- aboutBox.append(el('h4','About this app'),el('p',app.about),el('h4','Key Features'),ul);
-
- const infoBox=el('div');infoBox.className='about-box';
- infoBox.innerHTML=`<h4>App Info</h4>
-  <table class="info-table">
-   <tr><td>Developer</td><td>Game Arena Official</td></tr>
-   <tr><td>Version</td><td>${app.version}</td></tr>
-   <tr><td>Package Size</td><td>${app.size}</td></tr>
-   <tr><td>Platform</td><td>Android 7.0+ &amp; Web</td></tr>
-   <tr><td>Ads / Cost</td><td>Free · 0 Ads</td></tr>
-   <tr><td>Support</td><td>pvt.mikeren@gmail.com</td></tr>
-  </table>`;
- aboutGrid.append(aboutBox,infoBox);
-
- d.append(backBtn,top,shotsHead,shotsRow,aboutGrid);
- box.replaceChildren(d);
-
- document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
- $('view-detail').classList.add('active');
- setActiveNav('store');
- if(push){
-  try{history.pushState({page:'detail',appId},'','#app/'+appId)}catch(e){}
- }
- scrollTo(0,0);
-}
-
-function renderStoreGrid(query=''){
- const grid=$('app-store-grid');
- if(!grid)return;
- const q=query.trim().toLowerCase();
- const list=STORE_APPS.filter(a=>!q||a.name.toLowerCase().includes(q)||a.category.toLowerCase().includes(q)||a.tagline.toLowerCase().includes(q));
- if(!list.length){
-  grid.replaceChildren(el('p','No matching app found. Try another keyword.'));
-  return;
- }
- grid.replaceChildren(...list.map(app=>{
-  const c=el('div');c.className='app-card';
-  c.onclick=()=>openAppDetail(app.id);
-
-  const head=el('div');head.className='ac-head';
-  const ico=el('div');ico.className='ac-icon';ico.append(svgEl(app.icon,'ic ic-lg'));
-  const info=el('div');info.className='ac-info';
-  info.append(
-   el('h3',app.name),
-   Object.assign(el('div',app.category),{className:'ac-cat'}),
-   Object.assign(el('div',`${app.rating} · ${app.version}`),{className:'ac-rating'})
-  );
-  head.append(ico,info);
-
-  const desc=el('p',app.tagline);desc.className='ac-desc';
-
-  const foot=el('div');foot.className='ac-foot';
-  const sz=el('span',app.size);sz.className='ac-size';
-  const btn=btnIco(app.apk?'i-download':'i-arrow-up-right',app.apk?'Get / About':'Open',e=>{e.stopPropagation();openAppDetail(app.id)},'btn-outline btn-sm');
-  btn.className='btn-outline btn-sm';
-  foot.append(sz,btn);
-
-  c.append(head,desc,foot);
-  return c;
- }));
-}
-renderStoreGrid();
-if($('app-search'))$('app-search').oninput=e=>renderStoreGrid(e.target.value);
-
-
-
 /* ==================== PLAYABLE GAMES ENGINE ==================== */
 const PV={p:1,n:3,b:3.2,r:5,q:9,k:1000};
 const side=c=>c===c.toUpperCase()?0:1;
@@ -3355,93 +2566,193 @@ function game2048(){
 
 
 
-/* Multiplayer Launch Bridge for Friends Hub */
-window.startHostedMultiplayerGame=function(gameId){
- goPage('arena');
- const mk=gameId==='chess'?chess:gameId==='mathrace'?mathDuel:ttt;
- const v=mk();
- $('list').replaceChildren(btnIco('i-arrow-left','All Games',home,'btn-outline btn-sm'),el('p'),v);
- if(v.host)v.host();
+/* ==================== STANDALONE APP CATALOG, SLIDING DOCK & BACK HANDLING ==================== */
+const GAME_LIST=[
+ {id:'truth',cat:'math',icon:'i-check-circle',name:'True or False',col:'#f97316',make:truth},
+ {id:'sprint',cat:'math',icon:'i-calc',name:'Speed Math',col:'#f97316',make:sprint},
+ {id:'mathrace',cat:'math',multi:true,icon:'i-gauge',name:'1v1 Math Race',col:'#ec4899',make:mathDuel},
+ {id:'digits',cat:'mem',icon:'i-hash',name:'Number Memory',col:'#0284c7',make:digits},
+ {id:'tiles',cat:'mem',icon:'i-grid',name:'Tile Memory',col:'#0284c7',make:tiles},
+ {id:'memory',cat:'mem',icon:'i-cards',name:'Match Pairs',col:'#0284c7',make:memory},
+ {id:'colors',cat:'focus',icon:'i-droplet',name:'Color Trap',col:'#10b981',make:colors},
+ {id:'trail',cat:'focus',icon:'i-compass',name:'Number Trail',col:'#10b981',make:trail},
+ {id:'ttt',cat:'arcade',multi:true,icon:'i-ttt',name:'Tic Tac Toe',col:'#6366f1',make:ttt},
+ {id:'chess',cat:'arcade',multi:true,icon:'i-chess',name:'Chess',col:'#6366f1',make:chess},
+ {id:'snake',cat:'arcade',icon:'i-snake',name:'Snake',col:'#8b5cf6',make:snake},
+ {id:'rps',cat:'arcade',icon:'i-hand',name:'Rock Paper',col:'#8b5cf6',make:rps},
+ {id:'guess',cat:'arcade',icon:'i-crosshair',name:'Guess the Number',col:'#8b5cf6',make:guess},
+ {id:'lab',cat:'arcade',icon:'i-flask',name:'Element Lab',col:'#10b981',make:lab},
+ {id:'stickdash',cat:'arcade',icon:'i-runner',name:'Stickman Rebirth',col:'#6366f1',make:stickDash},
+ {id:'cyberblast',cat:'arcade',icon:'i-rocket',name:'Cyber Boss Shooter',col:'#ef4444',make:cyberBlast},
+ {id:'g2048',cat:'arcade',icon:'i-blocks',name:'2048 Neon',col:'#0071e3',make:game2048}
+];
+const CAT_META={math:['i-zap','Fast Math'],mem:['i-brain','Memory'],focus:['i-crosshair','Focus'],arcade:['i-gamepad','Arcade']};
+const BEST_LABELS={snake:'Snake',cyberblast:'Cyber Boss',g2048:'2048 Neon',stickdash:'Stickman',trail:'Number Trail',digits:'Num Memory',tiles:'Tile Memory',lab:'Element Lab',mathrace:'Math Race',chess:'Chess Lv'};
+const TAB_ORDER=['games','social','quests','settings'];
+let activeCat='all',currentTab='games',recentIds=[];
+try{const r=JSON.parse(localStorage.getItem('ga-recent'));if(Array.isArray(r))recentIds=r}catch(e){}
+function pushRecent(id){recentIds=[id,...recentIds.filter(x=>x!==id)].slice(0,4);try{localStorage.setItem('ga-recent',JSON.stringify(recentIds))}catch(e){}renderRecent()}
+function renderRecent(){
+ const box=$('recent-box'),row=$('recent-row');if(!box||!row)return;
+ const items=recentIds.map(id=>GAME_LIST.find(g=>g.id===id)).filter(Boolean);
+ if(!items.length){box.hidden=true;return}
+ box.hidden=false;
+ row.replaceChildren(...items.map(g=>btnIco(g.icon,g.name,()=>openGame(g),'recent-pill')));
+}
+
+function syncAppExtras(){
+ const {lvl,rem,need}=getLvlProgress(PROFILE.xp);
+ const rk=getRank(lvl),pct=Math.min(100,Math.round((rem/need)*100));
+ if($('app-handle-sub'))$('app-handle-sub').textContent=(ACCOUNT&&ACCOUNT.username)?'@'+ACCOUNT.username:'Lv.'+lvl+' '+rk;
+ if($('hud-coins-pill'))$('hud-coins-pill').replaceChildren(svgEl('i-coin','ic ic-sm'),document.createTextNode(' '+PROFILE.coins));
+ setAvNode($('q-av'),PROFILE.avatar,'ic ic-xl');
+ if($('q-name'))$('q-name').textContent=(ACCOUNT&&ACCOUNT.username)?'@'+ACCOUNT.username:PROFILE.name;
+ if($('q-rank'))$('q-rank').textContent='Lv.'+lvl+' '+rk;
+ if($('q-xp-fill'))$('q-xp-fill').style.width=pct+'%';
+ if($('q-stats'))$('q-stats').textContent=rem+' / '+need+' XP · '+PROFILE.plays+' Plays · '+PROFILE.wins+' Wins';
+ if($('q-coins'))$('q-coins').replaceChildren(svgEl('i-coin','ic ic-sm'),document.createTextNode(' '+PROFILE.coins));
+ if($('best-grid')){
+  $('best-grid').replaceChildren(...Object.entries(BEST_LABELS).map(([k,lbl])=>{
+   const t=el('div');t.className='best-tile';t.append(el('b',PROFILE.best[k]||'—'),el('span',lbl));return t;
+  }));
+ }
+}
+const _baseSyncHUD=syncHUD;
+syncHUD=function(){_baseSyncHUD();syncAppExtras()};
+
+function stopActiveGame(){
+ ticks.forEach(clearTimeout);ticks=[];clearInterval(loop);activeRafs.forEach(cancelAnimationFrame);activeRafs=[];
+ if(keyCleanup){keyCleanup();keyCleanup=null}if(peer){peer.destroy();peer=null}
+ const st=$('play-stage');if(st)st.replaceChildren();
+}
+
+function renderGamesGrid(){
+ const q=($('game-search')?$('game-search').value:'').trim().toLowerCase();
+ const list=GAME_LIST.filter(g=>{
+  const okCat=activeCat==='all'||(activeCat==='multi'?g.multi:g.cat===activeCat);
+  return okCat&&(!q||g.name.toLowerCase().includes(q));
+ });
+ if(!list.length){$('list').replaceChildren(el('p','No matching game found.'));return}
+ const mkBtn=g=>{
+  const b=el('button','',()=>openGame(g));b.style.setProperty('--tile-accent',g.col);
+  const i=el('span');i.className='g-ico';i.append(svgEl(g.icon,'ic'));
+  b.append(i,document.createTextNode(g.name));return b;
+ };
+ if(activeCat==='all'&&!q){
+  $('list').replaceChildren(...['math','mem','focus','arcade'].flatMap(c=>{
+   const items=list.filter(g=>g.cat===c);if(!items.length)return [];
+   const [cic,clbl]=CAT_META[c];const h=el('h3');h.append(svgEl(cic,'ic ic-sm'),document.createTextNode(clbl));
+   const grid=el('div');grid.className='menu';grid.append(...items.map(mkBtn));return [h,grid];
+  }));
+ }else{
+  const grid=el('div');grid.className='menu';grid.append(...list.map(mkBtn));$('list').replaceChildren(grid);
+ }
+}
+
+function syncAppSliders(animate=true){
+ const dock=$('app-dock'),chips=$('cat-chips');
+ if(dock)moveSlider(dock,dock.querySelector('.dock-btn.active'),animate);
+ if(chips)moveSlider(chips,chips.querySelector('.chip.on'),animate);
+}
+addEventListener('resize',()=>syncAppSliders(false));
+
+function openTab(tab,push=true){
+ stopActiveGame();
+ const prevIdx=TAB_ORDER.indexOf(currentTab),nextIdx=TAB_ORDER.indexOf(tab);
+ const dir=nextIdx>prevIdx?'slide-r':nextIdx<prevIdx?'slide-l':'';
+ currentTab=tab;
+ document.querySelectorAll('.app-screen').forEach(s=>s.classList.remove('active','slide-r','slide-l'));
+ const target=$('tab-'+tab);
+ if(target){target.classList.add('active');if(dir)target.classList.add(dir)}
+ document.querySelectorAll('.dock-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ requestAnimationFrame(()=>syncAppSliders(true));
+ if(tab==='quests'){renderProfileModal();syncAppExtras()}
+ if(tab==='social')renderSocialUI();
+ if(tab==='games'){renderRecent();renderGamesGrid();requestAnimationFrame(()=>syncAppSliders(false))}
+ if(push&&location.protocol.startsWith('http')){try{history.pushState({tab},'','#'+tab)}catch(e){}}
  scrollTo(0,0);
+}
+
+function openGame(g,joinId=null,push=true,autoHost=false){
+ stopActiveGame();pushRecent(g.id);
+ $('play-title').replaceChildren(svgEl(g.icon,'ic ic-sm'),document.createTextNode(g.name));
+ const view=g.make();$('play-stage').replaceChildren(view);
+ document.querySelectorAll('.app-screen').forEach(s=>s.classList.remove('active','slide-r','slide-l'));
+ $('tab-play').classList.add('active','slide-r');
+ document.querySelectorAll('.dock-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='games'));
+ requestAnimationFrame(()=>syncAppSliders(true));
+ if(joinId&&view.join)view.join(joinId);
+ else if(autoHost&&view.host)view.host();
+ if(push&&location.protocol.startsWith('http')){try{history.pushState({play:g.id},'','#play/'+g.id)}catch(e){}}
+ scrollTo(0,0);
+}
+function backToGames(){if(history.state&&history.state.play){history.back();return}openTab('games',true)}
+
+window.startHostedMultiplayerGame=function(gameId){
+ const g=GAME_LIST.find(x=>x.id===gameId);if(g)openGame(g,null,true,true);
 };
 window.startDirectMultiplayerJoin=function(gameId,peerId){
- goPage('arena');
- const mk=gameId==='chess'?chess:gameId==='mathrace'?mathDuel:ttt;
- const v=mk();
- $('list').replaceChildren(btnIco('i-arrow-left','All Games',home,'btn-outline btn-sm'),el('p'),v);
- if(v.join)v.join(peerId);
- scrollTo(0,0);
+ const g=GAME_LIST.find(x=>x.id===gameId);if(g)openGame(g,peerId,true,false);
 };
 
-const MENU=[
- ['i-zap','Fast Math','#f97316',[['i-check-circle','True or False',truth],['i-calc','Speed Math',sprint],['i-gauge','1v1 Math Race',mathDuel]]],
- ['i-brain','Memory','#0284c7',[['i-hash','Number Memory',digits],['i-grid','Tile Memory',tiles],['i-cards','Match Pairs',memory]]],
- ['i-crosshair','Focus','#10b981',[['i-droplet','Color Trap',colors],['i-compass','Number Trail',trail]]],
- ['i-gamepad','Arcade','#6366f1',[['i-ttt','Tic Tac Toe',ttt],['i-chess','Chess',chess],['i-snake','Snake',snake],['i-hand','Rock Paper',rps],['i-crosshair','Guess the Number',guess],['i-flask','Element Lab',lab],['i-runner','Stickman Rebirth Arena',stickDash],['i-rocket','Cyber Boss Shooter',cyberBlast],['i-blocks','2048 Neon',game2048]]]
-];
-const allEntries=MENU.flatMap(([ic,t,c,gs])=>gs);
-
-document.addEventListener('click',e=>{
- if(!e.target.closest('button'))return;
- if(soundOn)SFX.tap();
- if(bgmOn)BGM.start();
+window.addEventListener('popstate',e=>{
+ const st=e.state;
+ if(st&&st.play){const g=GAME_LIST.find(x=>x.id===st.play);if(g)return openGame(g,null,false)}
+ if(st&&st.tab&&TAB_ORDER.includes(st.tab))return openTab(st.tab,false);
+ openTab('games',false);
 });
 
-function launchGame(make){
- $('list').replaceChildren(btnIco('i-arrow-left','All Games',home,'btn-outline btn-sm'),el('p'),make());
- scrollTo(0,0);
-}
+if($('game-search'))$('game-search').oninput=renderGamesGrid;
+document.querySelectorAll('#cat-chips .chip').forEach(ch=>{
+ ch.onclick=()=>{
+  activeCat=ch.dataset.cat;
+  document.querySelectorAll('#cat-chips .chip').forEach(x=>x.classList.toggle('on',x===ch));
+  moveSlider($('cat-chips'),ch,true);
+  renderGamesGrid();
+ };
+});
 
-function home(){
- ticks.forEach(clearTimeout);ticks=[];clearInterval(loop);activeRafs.forEach(cancelAnimationFrame);activeRafs=[];if(keyCleanup){keyCleanup();keyCleanup=null}if(peer){peer.destroy();peer=null}
- $('list').replaceChildren(...MENU.flatMap(([catIc,title,color,games])=>{
-  const h=el('h3');h.append(svgEl(catIc,'ic ic-sm'),document.createTextNode(title));
-  const g=el('div');g.className='menu';
-  g.append(...games.map(([icon,name,make])=>{
-   const b=el('button','',()=>launchGame(make));
-   b.style.setProperty('--tile-accent',name==='Cyber Boss Shooter'?'#ef4444':name==='2048 Neon'?'#0071e3':name==='1v1 Math Race'?'#ec4899':color);
-   const i=el('span');i.className='g-ico';i.append(svgEl(icon,'ic'));
-   b.append(i,document.createTextNode(name));return b;
-  }));
-  return [h,g];
- }));
-}
-home();
+document.addEventListener('click',e=>{if(!e.target.closest('button'))return;if(soundOn)SFX.tap();if(bgmOn)BGM.start()});
 
-/* Init Theme Toggle (after svgEl is ready) */
-let themeIdx=0;
-try{const cur=localStorage.getItem('ga-theme');const f=THEMES.findIndex(t=>t[0]===cur);if(f>0)themeIdx=f}catch(e){}
-applyTheme(themeIdx);
-['theme-toggle','modal-theme-btn'].forEach(id=>{if($(id))$(id).onclick=()=>applyTheme(++themeIdx)});
-
-/* Initial Route Handling */
-const P=new URLSearchParams(location.search),J=P.get('join'),ADD=P.get('add');
-if(J){
- goPage('arena',false);
- const v=(P.get('g')==='chess'?chess:P.get('g')==='mathrace'?mathDuel:ttt)();
- $('list').replaceChildren(btnIco('i-arrow-left','All Games',home,'btn-outline btn-sm'),el('p'),v);
- v.join(J);
-}else if(ADD){
- goPage('social',false);
-}else if(isStandalone){
- $('view-arena').classList.add('active');
-}else{
- const h=location.hash.replace('#','').replace('view-','');
- if(h.startsWith('app/'))openAppDetail(h.slice(4),false);
- else if(['store','arena','social'].includes(h))goPage(h,false);
- else goPage('home',false);
-}
+syncSettingsUI();
+renderRecent();
+renderGamesGrid();
+syncHUD();
 renderSocialUI();
-setTimeout(()=>syncNavSliders(false),80);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>syncNavSliders(false));
+const P=new URLSearchParams(location.search),J=P.get('join'),PL=P.get('play'),ADD=P.get('add');
+if(J){
+ const gid=P.get('g')==='chess'?'chess':P.get('g')==='mathrace'?'mathrace':'ttt';
+ const g=GAME_LIST.find(x=>x.id===gid);if(g)openGame(g,J,false);
+}else if(ADD){
+ openTab('social',false);
+}else if(PL){
+ const g=GAME_LIST.find(x=>x.id===PL||x.name.toLowerCase().replace(/\W/g,'')===PL.toLowerCase().replace(/\W/g,''));
+ if(g)openGame(g,null,false);
+}
+setTimeout(()=>syncAppSliders(false),90);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>syncAppSliders(false));
 
-const VER=31;
-fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!(j.v>VER))return;
- const b=el('div','Update v'+j.v+' available ');b.className='upd';
- b.append(el('button','Update',async()=>{try{const c=await caches.open('arena-web-v31');for(const u of['./','manifest.json','icon-192.png','icon-512.png']){const r=await fetch(u,{cache:'reload'});if(!r.ok)throw 0;await c.put(u,r)}location.reload()}catch(e){b.firstChild.textContent='Update failed. Try again. '}}),' ',el('button','Later',()=>b.remove()));
- document.body.append(b)}).catch(()=>{});
-if('caches' in window)caches.keys().then(ks=>ks.forEach(k=>{if(k!=='arena-web-v31'&&!k.startsWith('arena-app-'))caches.delete(k)})).catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+const APP_VER=31;
+const VER_URL=location.protocol.startsWith('http')?'version.json':'https://pvtmikeren.github.io/app/version.json';
+function checkAppUpdate(manual=false){
+ fetch(VER_URL,{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  if(!(j.v>APP_VER)){if(manual)toastMsg('Latest version v31.0 installed');return}
+  const b=el('div','App update v'+j.v+' ready ');b.className='upd';
+  b.append(el('button','Update',async()=>{
+   try{
+    if('caches' in window){const c=await caches.open('arena-app-v31');for(const u of['./','manifest.json']){const r=await fetch(u,{cache:'reload'});if(r.ok)await c.put(u,r)}}
+    location.reload();
+   }catch(e){b.firstChild.textContent='Update failed. Try again. '}
+  }),' ',el('button','Later',()=>b.remove()));
+  document.body.append(b);
+ }).catch(()=>{if(manual)toastMsg('Offline — update check skipped')});
+}
+if($('chk-upd-btn'))$('chk-upd-btn').onclick=()=>checkAppUpdate(true);
+if(location.protocol.startsWith('http')){
+ checkAppUpdate(false);
+ if('caches' in window)caches.keys().then(ks=>ks.forEach(k=>{if(k.startsWith('arena-app-')&&k!=='arena-app-v31')caches.delete(k)})).catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+}
 addEventListener('beforeinstallprompt',e=>e.preventDefault());
 
 const enc=new TextEncoder();
