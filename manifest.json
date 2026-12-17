@@ -1,7 +1,7 @@
 {
   "name": "Game Arena",
   "short_name": "Game Arena",
-  "description": "Game Arena Liquid Glass Standalone App \u2014 17+ Games, Gmail Auth, Unique @username & Live 1v1 Friends.",
+  "description": "Official Game Arena Liquid Glass Hub: 17+ instant games, Gmail login with unique @username, live 1v1 multiplayer friends, and verified Android APKs.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -16,13 +16,13 @@
   ],
   "icons": [
     {
-      "src": "../icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "../icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
